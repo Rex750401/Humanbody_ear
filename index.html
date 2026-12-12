@@ -2,7 +2,15 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="3D耳朵構造">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#FDF8F0">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./apple-touch-icon.png">
+    <link rel="shortcut icon" href="./apple-touch-icon.png">
     <title>3D 耳朵構造剖析與聽覺平衡實驗室 (3D EAR ANATOMY &amp; BALANCE LAB)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,6 +32,10 @@
             min-height: 100vh;
             overflow-x: hidden;
             position: relative;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
         }
 
         .font-en {
@@ -1163,14 +1175,14 @@
                             🔍 回到 4D 耳朵模型
                         </button>
                     </div>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <footer class="relative z-10 mt-auto py-4 text-center text-xs text-[#8C7A6B] border-t border-[#E8D9C3]/70 bg-white/40">
-        3D 耳朵構造剖析與聽覺平衡實驗室 (3D EAR ANATOMY &amp; BALANCE LAB) • 4D MASTER 22-PARTS 親子共學互動版
+    <footer class="relative z-10 mt-auto py-4 px-4 text-center text-xs text-[#8C7A6B] border-t border-[#E8D9C3]/70 bg-white/40 space-y-2">
+        <div class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/85 border border-[#E8D9C3] text-[#7A5330] font-bold shadow-sm">
+            <span>📱</span>
+            <span>iPhone 專屬小提示：點擊 Safari 下方「分享 ⬆️」→「加入主畫面」，就能像原生 App 一樣用 3D 耳朵圖示全螢幕開啟喔！</span>
+        </div>
+        <div>
+            3D 耳朵構造剖析與聽覺平衡實驗室 (3D EAR ANATOMY &amp; BALANCE LAB) • 4D MASTER 22-PARTS 親子共學互動版
+        </div>
     </footer>
 
     <!-- ==================== JavaScript 完整互動邏輯 ==================== -->
