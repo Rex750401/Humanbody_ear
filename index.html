@@ -1,0 +1,2028 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D 耳朵構造剖析與聽覺平衡實驗室 (3D EAR ANATOMY &amp; BALANCE LAB)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-top: #FDF8F0;
+            --bg-bottom: #F6ECDC;
+            --title-brown: #8B4E1A;
+            --badge-start: #E69A4B;
+            --badge-end: #D07D2D;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+            color: #3D2B1F;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .font-en {
+            font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+        }
+
+        /* 兩側淡雅六角蜂巢幾何裝飾背景 */
+        .hex-bg-left, .hex-bg-right {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            width: 180px;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.22;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='96' viewBox='0 0 56 96'%3E%3Cpath d='M28 0 L56 16 L56 48 L28 64 L0 48 L0 16 Z M28 64 L28 96' fill='none' stroke='%23C69C6D' stroke-width='1.2'/%3E%3C/svg%3E");
+        }
+        .hex-bg-left { left: 0; mask-image: linear-gradient(to right, black 30%, transparent 100%); -webkit-mask-image: linear-gradient(to right, black 30%, transparent 100%); }
+        .hex-bg-right { right: 0; mask-image: linear-gradient(to left, black 30%, transparent 100%); -webkit-mask-image: linear-gradient(to left, black 30%, transparent 100%); }
+
+        /* 頁首標題白框陰影 */
+        .poster-header-card {
+            background: rgba(255, 255, 255, 0.94);
+            border: 2px solid #E8D9C3;
+            box-shadow: 0 10px 28px -6px rgba(139, 78, 26, 0.14), 0 4px 10px -2px rgba(139, 78, 26, 0.08);
+        }
+        .poster-badge {
+            background: linear-gradient(90deg, #E39B4B 0%, #D1802F 100%);
+            box-shadow: 0 4px 10px rgba(209, 128, 47, 0.32);
+        }
+
+        /* SVG 零件平滑過渡與互動效果 */
+        .ear-part {
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease, opacity 0.28s ease;
+            cursor: pointer;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+        .ear-part:hover {
+            filter: brightness(1.06) drop-shadow(0 0 8px rgba(217, 119, 6, 0.55));
+        }
+        .ear-part.active-part {
+            filter: drop-shadow(0 0 12px rgba(217, 119, 6, 0.92)) brightness(1.05);
+        }
+        .ear-part.dimmed {
+            opacity: 0.32;
+        }
+
+        /* 標籤群組互動 */
+        .label-pill-group {
+            cursor: pointer;
+            transition: opacity 0.3s ease, transform 0.2s ease;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+        .label-pill-group:hover {
+            filter: brightness(1.06) drop-shadow(0 3px 6px rgba(61, 43, 31, 0.2));
+        }
+        .label-pill-group.active-label {
+            filter: drop-shadow(0 0 8px rgba(217, 119, 6, 0.75));
+        }
+        .label-pill-group.dimmed-label {
+            opacity: 0.22;
+        }
+
+        /* 呼吸燈端點動畫 */
+        @keyframes dot-pulse {
+            0% { transform: scale(0.9); opacity: 0.95; }
+            70% { transform: scale(2.1); opacity: 0; }
+            100% { transform: scale(2.1); opacity: 0; }
+        }
+        .dot-ring {
+            animation: dot-pulse 2.2s infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        /* 神經脈衝動畫 */
+        @keyframes nerve-flow {
+            0% { stroke-dashoffset: 60; }
+            100% { stroke-dashoffset: 0; }
+        }
+        .nerve-impulse {
+            stroke-dasharray: 10 16;
+            animation: nerve-flow var(--spark-speed, 0.8s) linear infinite;
+        }
+
+        /* 自訂滑桿樣式 */
+        input[type=range].poster-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type=range].poster-slider::-webkit-slider-runnable-track {
+            background: #F4E6D0;
+            height: 12px;
+            border-radius: 999px;
+            border: 2px solid #E2C7A0;
+        }
+        input[type=range].poster-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -8px;
+            background: linear-gradient(135deg, #E39B4B, #B8651B);
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 8px rgba(139, 78, 26, 0.35);
+            transition: transform 0.15s ease;
+        }
+        input[type=range].poster-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type=range].poster-slider::-moz-range-track {
+            background: #F4E6D0;
+            height: 12px;
+            border-radius: 999px;
+            border: 2px solid #E2C7A0;
+        }
+        input[type=range].poster-slider::-moz-range-thumb {
+            background: linear-gradient(135deg, #E39B4B, #B8651B);
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 8px rgba(139, 78, 26, 0.35);
+        }
+
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #F6ECDC; border-radius: 8px; }
+        ::-webkit-scrollbar-thumb { background: #D4A672; border-radius: 8px; }
+        ::-webkit-scrollbar-thumb:hover { background: #B88044; }
+    </style>
+</head>
+<body class="flex flex-col">
+
+    <!-- 兩側六角蜂巢背景裝飾 -->
+    <div class="hex-bg-left" aria-hidden="true"></div>
+    <div class="hex-bg-right" aria-hidden="true"></div>
+
+    <!-- ==================== 頂部海報風頁首卡片 ==================== -->
+    <header class="relative z-20 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-5 pb-3">
+        <div class="poster-header-card rounded-3xl px-4 sm:px-8 pt-6 pb-5 relative text-center">
+            
+            <!-- 頂部焦糖橘金膠囊徽章 + 左右精緻點綴小圖示 -->
+            <div class="flex items-center justify-center gap-2 sm:gap-4 -mt-10 mb-3">
+                <span class="text-2xl sm:text-3xl drop-shadow-sm select-none" title="探索觀察">🔍</span>
+                <div class="poster-badge text-white text-xs sm:text-sm font-black px-4 sm:px-6 py-1.5 rounded-full tracking-wider border-2 border-white/80">
+                    <span class="font-en">4D MASTER 22-PARTS</span> • 兒童科普學習版
+                </div>
+                <div class="flex items-center gap-1 text-xl sm:text-2xl drop-shadow-sm select-none">
+                    <span title="聽覺音樂">🎵</span>
+                    <span title="問答獎盃">🏆</span>
+                </div>
+            </div>
+
+            <!-- 主標題與英文副標 -->
+            <h1 class="text-2xl sm:text-4xl font-black tracking-wide" style="color: #8B4E1A;">
+                3D 耳朵構造剖析與聽覺平衡實驗室
+            </h1>
+            <p class="font-en text-xs sm:text-base font-bold tracking-widest mt-1" style="color: #A2642B;">
+                (3D EAR ANATOMY &amp; BALANCE LAB)
+            </p>
+
+            <!-- 三大主功能頁籤列 -->
+            <nav class="mt-4 flex flex-wrap justify-center gap-2 sm:gap-3" aria-label="主要功能選單">
+                <button type="button" onclick="switchMainTab('explore')" id="main-tab-explore"
+                    class="flex-1 sm:flex-initial min-w-[140px] flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 rounded-2xl font-black text-sm transition-all shadow-md text-white"
+                    style="background: linear-gradient(90deg, #D9822B, #B85F19);">
+                    <span>🔍</span> 4D 玩具拆解模擬
+                </button>
+                <button type="button" onclick="switchMainTab('lab')" id="main-tab-lab"
+                    class="flex-1 sm:flex-initial min-w-[140px] flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 rounded-2xl font-bold text-sm transition-all bg-[#FDF8F0] text-[#7A5330] border-2 border-[#E8D9C3] hover:bg-[#F5E8D3]">
+                    <span>🎵</span> 聽覺與平衡實驗室
+                </button>
+                <button type="button" onclick="switchMainTab('quiz')" id="main-tab-quiz"
+                    class="flex-1 sm:flex-initial min-w-[140px] flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 rounded-2xl font-bold text-sm transition-all bg-[#FDF8F0] text-[#7A5330] border-2 border-[#E8D9C3] hover:bg-[#F5E8D3]">
+                    <span>🏆</span> 親子問答挑戰
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==================== 主內容區域 ==================== -->
+    <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-3 pb-10">
+
+        <!-- ================================================================== -->
+        <!-- 頁籤一：🔍 4D 玩具拆解模擬 (嚴格對照海報立體風格，無角度切換列) -->
+        <!-- ================================================================== -->
+        <section id="section-explore" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- 左側：高精細 3D 剖析圖舞台 + 下方拆解與分區控制卡 (佔 7 欄) -->
+            <div class="lg:col-span-7 flex flex-col gap-4">
+                
+                <!-- 3D 剖析圖畫布卡片 -->
+                <div class="bg-white/90 rounded-3xl border-2 border-[#E8D9C3] shadow-xl overflow-hidden">
+                    <!-- 頂部簡潔提示與標籤開關 -->
+                    <div class="px-4 sm:px-5 py-2.5 bg-[#FAF2E5] border-b border-[#E8D9C3] flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#7A5330]">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
+                            <span>點擊彩色標籤或耳朵器官，立刻聽取科普解說！</span>
+                        </div>
+                        <button type="button" onclick="toggleLabels()" id="btn-toggle-labels"
+                            class="text-xs font-bold px-3 py-1 rounded-xl bg-white border border-[#DEC9AC] text-[#7A5330] hover:bg-[#FDF8F0] transition shadow-sm flex items-center gap-1">
+                            <span>🏷️</span> <span id="label-btn-text">隱藏標籤</span>
+                        </button>
+                    </div>
+
+                    <!-- 高精細 3D 耳朵解剖 SVG (viewBox="0 0 920 640") -->
+                    <div class="relative p-1 sm:p-3 flex items-center justify-center select-none"
+                         style="background: radial-gradient(circle at 48% 45%, #FFFDF9 0%, #F7EDE0 100%);">
+                        
+                        <svg id="ear-anatomy-svg" viewBox="0 0 920 640" class="w-full h-auto max-h-[560px]">
+                            <defs>
+                                <!-- 海綿狀多孔骨質 Pattern (Cancellous Bone) -->
+                                <pattern id="spongy-bone-pattern" width="18" height="18" patternUnits="userSpaceOnUse">
+                                    <rect width="18" height="18" fill="#EFE4CC"/>
+                                    <circle cx="4" cy="4" r="2.2" fill="#B59B72" opacity="0.55"/>
+                                    <circle cx="13" cy="6" r="2.8" fill="#A68B60" opacity="0.5"/>
+                                    <circle cx="8" cy="13" r="2.5" fill="#B59B72" opacity="0.6"/>
+                                    <circle cx="15" cy="15" r="1.8" fill="#9A7E54" opacity="0.45"/>
+                                    <path d="M2 10 Q9 7 16 12" fill="none" stroke="#FFF9EC" stroke-width="0.9" opacity="0.7"/>
+                                </pattern>
+
+                                <!-- 亮黃色顆粒脂肪 Pattern -->
+                                <pattern id="fat-cells-pattern" width="12" height="12" patternUnits="userSpaceOnUse">
+                                    <rect width="12" height="12" fill="#FDE047"/>
+                                    <circle cx="4" cy="4" r="3.2" fill="#FACC15" stroke="#CA8A04" stroke-width="0.8"/>
+                                    <circle cx="10" cy="9" r="3" fill="#FEF08A" stroke="#CA8A04" stroke-width="0.8"/>
+                                </pattern>
+
+                                <!-- 立體投影濾鏡 -->
+                                <filter id="shadow-stand" x="-15%" y="-15%" width="135%" height="135%">
+                                    <feDropShadow dx="0" dy="14" stdDeviation="10" flood-color="#3B2313" flood-opacity="0.22"/>
+                                </filter>
+                                <filter id="shadow-organ" x="-15%" y="-15%" width="135%" height="135%">
+                                    <feDropShadow dx="2" dy="6" stdDeviation="5" flood-color="#3B2313" flood-opacity="0.22"/>
+                                </filter>
+                                <filter id="shadow-pill" x="-10%" y="-10%" width="125%" height="130%">
+                                    <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#3B2313" flood-opacity="0.18"/>
+                                </filter>
+
+                                <!-- 1. 擬真 3D 耳廓肌膚漸層 -->
+                                <radialGradient id="grad-auricle" cx="35%" cy="30%" r="72%">
+                                    <stop offset="0%" stop-color="#FCE3D0"/>
+                                    <stop offset="42%" stop-color="#EBAE8B"/>
+                                    <stop offset="78%" stop-color="#D1845E"/>
+                                    <stop offset="100%" stop-color="#A65A38"/>
+                                </radialGradient>
+                                <linearGradient id="grad-auricle-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#FFF2E8"/>
+                                    <stop offset="50%" stop-color="#E6A17C"/>
+                                    <stop offset="100%" stop-color="#B86B47"/>
+                                </linearGradient>
+
+                                <!-- 2. 象牙白立體顳骨與莖突漸層 -->
+                                <linearGradient id="grad-bone-ivory" x1="15%" y1="0%" x2="85%" y2="100%">
+                                    <stop offset="0%" stop-color="#FFFDF8"/>
+                                    <stop offset="45%" stop-color="#EFE7D6"/>
+                                    <stop offset="85%" stop-color="#D5C8AC"/>
+                                    <stop offset="100%" stop-color="#B5A484"/>
+                                </linearGradient>
+
+                                <!-- 3. 桃橘色外耳道管壁立體漸層 -->
+                                <linearGradient id="grad-canal" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#C05C42"/>
+                                    <stop offset="28%" stop-color="#ED9474"/>
+                                    <stop offset="55%" stop-color="#FBC7B0"/>
+                                    <stop offset="82%" stop-color="#DE7B5B"/>
+                                    <stop offset="100%" stop-color="#9A412B"/>
+                                </linearGradient>
+
+                                <!-- 4. 柔和天藍色軟骨環漸層 -->
+                                <linearGradient id="grad-cartilage" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#BAE6FD"/>
+                                    <stop offset="50%" stop-color="#7DD3FC"/>
+                                    <stop offset="100%" stop-color="#38BDF8"/>
+                                </linearGradient>
+
+                                <!-- 5. 珍珠粉白半透明鼓膜漸層 -->
+                                <radialGradient id="grad-eardrum" cx="40%" cy="42%" r="58%">
+                                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+                                    <stop offset="52%" stop-color="#F1E6EB" stop-opacity="0.86"/>
+                                    <stop offset="85%" stop-color="#D8C2CC" stop-opacity="0.9"/>
+                                    <stop offset="100%" stop-color="#A68B96" stop-opacity="0.95"/>
+                                </radialGradient>
+
+                                <!-- 6. 內耳迷路溫潤象牙金漸層 -->
+                                <linearGradient id="grad-labyrinth" x1="10%" y1="0%" x2="90%" y2="100%">
+                                    <stop offset="0%" stop-color="#FFFDF2"/>
+                                    <stop offset="38%" stop-color="#F3DFB0"/>
+                                    <stop offset="76%" stop-color="#D3B275"/>
+                                    <stop offset="100%" stop-color="#9B773A"/>
+                                </linearGradient>
+
+                                <!-- 7. 聽神經金黃纖維漸層 -->
+                                <linearGradient id="grad-nerve" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#FDE047"/>
+                                    <stop offset="60%" stop-color="#EAB308"/>
+                                    <stop offset="100%" stop-color="#FEF08A"/>
+                                </linearGradient>
+
+                                <!-- 8. 耳咽管紅褐橫紋肌漸層 -->
+                                <linearGradient id="grad-muscle" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#9B2C2C"/>
+                                    <stop offset="45%" stop-color="#D44A42"/>
+                                    <stop offset="85%" stop-color="#B83B35"/>
+                                    <stop offset="100%" stop-color="#7C221E"/>
+                                </linearGradient>
+
+                                <!-- 9. 消光黑展示底座漸層 -->
+                                <linearGradient id="grad-stand-top" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#444C59"/>
+                                    <stop offset="45%" stop-color="#282E38"/>
+                                    <stop offset="100%" stop-color="#14181F"/>
+                                </linearGradient>
+                            </defs>
+
+                            <!-- ==================== 0. 消光黑 3D 展示底座 (固定不隨拆解移動) ==================== -->
+                            <g id="stand-base" filter="url(#shadow-stand)">
+                                <!-- 柔和倒影 -->
+                                <polygon points="180,572 440,618 710,558 450,518" fill="rgba(59, 35, 19, 0.16)"/>
+                                <!-- 左前側面厚度 -->
+                                <polygon points="195,538 440,582 440,606 195,562" fill="#1C2028"/>
+                                <!-- 右前側面厚度 -->
+                                <polygon points="440,582 695,526 695,550 440,606" fill="#0F1217"/>
+                                <!-- 底座頂面 -->
+                                <polygon points="195,538 445,492 695,526 440,582" fill="url(#grad-stand-top)" stroke="#555F70" stroke-width="1.5"/>
+                                <!-- 頂面邊緣高光 -->
+                                <polyline points="197,538 440,581 693,526" fill="none" stroke="#94A3B8" stroke-width="1.4" opacity="0.65"/>
+                            </g>
+
+                            <!-- ==================== 10. 顳骨基底、海綿骨剖面與象牙白莖突支柱 ==================== -->
+                            <g id="part-temporalBone" class="ear-part" onclick="selectPart('temporalBone')" filter="url(#shadow-organ)">
+                                <!-- 上方拱形顳骨與海綿狀多孔骨剖面 -->
+                                <path d="M 332 162 C 362 152, 398 168, 412 206 C 434 232, 476 232, 514 222 C 562 212, 628 242, 668 294 C 676 308, 660 328, 636 334 C 584 344, 520 330, 466 312 L 420 318 L 332 288 Z"
+                                      fill="url(#grad-bone-ivory)" stroke="#9B8A6E" stroke-width="2.2"/>
+                                <!-- 上方海綿狀骨質剖面區域 -->
+                                <path d="M 340 168 L 368 176 L 392 222 C 414 246, 444 252, 472 246 L 472 270 L 348 270 Z"
+                                      fill="url(#spongy-bone-pattern)" stroke="#9B8A6E" stroke-width="1.5"/>
+
+                                <!-- 中耳暗紅陰影鼓室腔 (Tympanic Cavity) -->
+                                <path d="M 452 246 C 484 232, 528 246, 548 278 C 556 300, 536 332, 502 332 C 472 332, 452 314, 446 286 Z"
+                                      fill="#7D322E" stroke="#5A211E" stroke-width="2"/>
+                                <path d="M 462 256 C 486 248, 516 258, 530 282 C 536 300, 522 320, 496 320 C 474 320, 460 304, 456 284 Z"
+                                      fill="#5E201D" opacity="0.72"/>
+
+                                <!-- 下方海綿骨與乳突區域 -->
+                                <path d="M 336 340 C 370 368, 400 378, 418 378 C 426 402, 448 408, 460 384 C 484 368, 508 358, 532 346 L 484 322 L 344 320 Z"
+                                      fill="url(#grad-bone-ivory)" stroke="#9B8A6E" stroke-width="2.2"/>
+                                <path d="M 432 326 L 516 330 L 538 350 L 456 346 Z"
+                                      fill="url(#spongy-bone-pattern)" stroke="#9B8A6E" stroke-width="1.4"/>
+
+                                <!-- 細長象牙白莖突支柱 (Styloid Process) 直插黑色底座 -->
+                                <path d="M 418 392 C 422 448, 416 502, 404 548 L 424 551 C 438 504, 446 448, 444 392 Z"
+                                      fill="url(#grad-bone-ivory)" stroke="#9B8A6E" stroke-width="2"/>
+                                <path d="M 424 398 C 427 450, 422 500, 412 546" fill="none" stroke="#FFFFFF" stroke-width="2.4" opacity="0.8"/>
+
+                                <!-- 右側海綿骨尾端切面 -->
+                                <path d="M 596 324 C 618 318, 646 312, 654 334 C 658 348, 636 364, 618 356 Z"
+                                      fill="url(#spongy-bone-pattern)" stroke="#9B8A6E" stroke-width="1.6"/>
+                            </g>
+
+                            <!-- ==================== 9. 耳咽管與肌肉血管底座 (Eustachian Tube) ==================== -->
+                            <g id="part-eustachian" class="ear-part" onclick="selectPart('eustachian')" filter="url(#shadow-organ)">
+                                <!-- 紅褐色細緻橫紋肌束 (穩坐於黑色底座右側) -->
+                                <path d="M 512 348 C 556 392, 574 462, 576 538 L 638 526 C 632 444, 608 378, 566 328 Z"
+                                      fill="url(#grad-muscle)" stroke="#7C221E" stroke-width="2"/>
+                                <!-- 細緻肌纖維線條 -->
+                                <g stroke="#FCA5A5" stroke-width="1.2" opacity="0.52" fill="none">
+                                    <path d="M 526 366 Q 562 440 584 532"/>
+                                    <path d="M 538 358 Q 574 434 596 530"/>
+                                    <path d="M 550 352 Q 586 428 610 526"/>
+                                    <path d="M 562 346 Q 598 422 622 524"/>
+                                </g>
+                                <!-- 下方橫向環繞肌束 -->
+                                <path d="M 574 494 C 598 486, 632 492, 654 504 L 648 518 C 626 506, 596 502, 574 510 Z"
+                                      fill="#D44A42" stroke="#7C221E" stroke-width="1.6"/>
+
+                                <!-- 右下角鮮黃色顆粒脂肪墊 -->
+                                <path d="M 622 438 C 648 452, 662 490, 660 528 L 628 532 C 626 498, 618 468, 610 448 Z"
+                                      fill="url(#fat-cells-pattern)" stroke="#B45309" stroke-width="1.8"/>
+
+                                <!-- 伴行藍色靜脈與紅色動脈 -->
+                                <path d="M 540 326 C 580 344, 618 378, 652 432 L 638 438 C 606 386, 570 356, 534 338 Z"
+                                      fill="#4DA3D9" stroke="#1E5F8A" stroke-width="1.5"/>
+                                <path d="M 526 334 C 566 354, 604 388, 638 442 L 624 448 C 592 396, 556 364, 520 346 Z"
+                                      fill="#E05A50" stroke="#9B2C2C" stroke-width="1.5"/>
+
+                                <!-- 耳咽管斜向中空粉紅黏膜管道 -->
+                                <path d="M 508 328 C 546 350, 586 386, 622 448 L 606 456 C 570 398, 534 364, 498 340 Z"
+                                      fill="#F4A39B" stroke="#B84D45" stroke-width="1.8"/>
+                                <path d="M 512 336 C 548 358, 584 392, 614 448" fill="none" stroke="#FFF1F2" stroke-width="1.8" opacity="0.75"/>
+                            </g>
+
+                            <!-- ==================== 8. 聽神經 (Auditory Nerve) ==================== -->
+                            <g id="part-auditoryNerve" class="ear-part" onclick="selectPart('auditoryNerve')" filter="url(#shadow-organ)">
+                                <path d="M 578 266 L 672 246 L 678 258 L 588 278 Z" fill="url(#grad-nerve)" stroke="#A16207" stroke-width="1.5"/>
+                                <path d="M 588 278 L 678 260 L 682 272 L 594 290 Z" fill="url(#grad-nerve)" stroke="#A16207" stroke-width="1.5"/>
+                                <path d="M 604 294 L 674 274 L 678 284 L 610 304 Z" fill="url(#grad-nerve)" stroke="#A16207" stroke-width="1.5"/>
+                                <!-- 神經纖維高光條紋 -->
+                                <line x1="590" y1="270" x2="670" y2="253" stroke="#FEFCE8" stroke-width="1.6"/>
+                                <line x1="600" y1="282" x2="674" y2="266" stroke="#FEFCE8" stroke-width="1.4"/>
+                            </g>
+
+                            <!-- ==================== 5. 半規管 (Semicircular Canals) ==================== -->
+                            <g id="part-semicircular" class="ear-part" onclick="selectPart('semicircular')" filter="url(#shadow-organ)">
+                                <!-- 上半規管 (Anterior) -->
+                                <path d="M 538 268 C 524 202, 582 194, 578 258" fill="none" stroke="#855E24" stroke-width="14" stroke-linecap="round"/>
+                                <path d="M 538 268 C 524 202, 582 194, 578 258" fill="none" stroke="url(#grad-labyrinth)" stroke-width="10" stroke-linecap="round"/>
+                                <path d="M 536 260 C 528 210, 574 204, 574 252" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+
+                                <!-- 後半規管 (Posterior) -->
+                                <path d="M 516 276 C 480 232, 514 200, 546 244" fill="none" stroke="#855E24" stroke-width="13" stroke-linecap="round"/>
+                                <path d="M 516 276 C 480 232, 514 200, 546 244" fill="none" stroke="url(#grad-labyrinth)" stroke-width="9" stroke-linecap="round"/>
+                                <path d="M 514 268 C 486 234, 514 208, 540 240" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.72"/>
+
+                                <!-- 水平半規管 (Lateral) -->
+                                <path d="M 528 280 C 562 260, 594 274, 568 292" fill="none" stroke="#855E24" stroke-width="13" stroke-linecap="round"/>
+                                <path d="M 528 280 C 562 260, 594 274, 568 292" fill="none" stroke="url(#grad-labyrinth)" stroke-width="9" stroke-linecap="round"/>
+                            </g>
+
+                            <!-- ==================== 6. 前庭 (Vestibule) ==================== -->
+                            <g id="part-vestibule" class="ear-part" onclick="selectPart('vestibule')" filter="url(#shadow-organ)">
+                                <ellipse cx="554" cy="288" rx="24" ry="20" fill="url(#grad-labyrinth)" stroke="#855E24" stroke-width="2"/>
+                                <!-- 卵圓窗與圓窗細節 -->
+                                <ellipse cx="534" cy="288" rx="6.5" ry="9.5" fill="#FFFDF5" stroke="#855E24" stroke-width="1.6"/>
+                                <circle cx="550" cy="298" r="4.5" fill="#4D6C87" stroke="#2C4256" stroke-width="1.2"/>
+                            </g>
+
+                            <!-- ==================== 7. 耳蝸 (Cochlea — 2.5 圈立體蝸牛殼) ==================== -->
+                            <g id="part-cochlea" class="ear-part" onclick="selectPart('cochlea')" filter="url(#shadow-organ)">
+                                <circle cx="608" cy="298" r="30" fill="url(#grad-labyrinth)" stroke="#855E24" stroke-width="2.2"/>
+                                <!-- 2.5 圈立體螺旋溝槽 -->
+                                <path d="M 608 268 A 30 30 0 1 1 579 302 A 22 22 0 1 1 625 300 A 13 13 0 1 1 597 298 A 5.5 5.5 0 1 1 610 298"
+                                      fill="none" stroke="#7A5520" stroke-width="3" stroke-linecap="round"/>
+                                <path d="M 608 271 A 27 27 0 1 1 582 302 A 19 19 0 1 1 622 300"
+                                      fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.78"/>
+                                <circle cx="607" cy="298" r="4" fill="#7A5520"/>
+                            </g>
+
+                            <!-- ==================== 2. 外耳道 (Ear Canal：黃色脂肪 + 天藍軟骨環 + 桃橘耳道) ==================== -->
+                            <g id="part-earCanal" class="ear-part" onclick="selectPart('earCanal')" filter="url(#shadow-organ)">
+                                <!-- 上下亮黃色顆粒脂肪層 -->
+                                <path d="M 294 218 C 322 210, 354 214, 372 228 L 372 272 L 294 276 Z"
+                                      fill="url(#fat-cells-pattern)" stroke="#CA8A04" stroke-width="1.8"/>
+                                <path d="M 294 318 L 372 314 L 372 356 C 350 368, 318 368, 290 354 Z"
+                                      fill="url(#fat-cells-pattern)" stroke="#CA8A04" stroke-width="1.8"/>
+
+                                <!-- 柔和天藍色軟骨環塊 (上下對應海報特徵) -->
+                                <path d="M 318 222 C 334 220, 344 234, 340 250 C 336 260, 322 260, 316 248 Z"
+                                      fill="url(#grad-cartilage)" stroke="#0284C7" stroke-width="1.5"/>
+                                <path d="M 318 352 C 334 354, 344 340, 340 324 C 336 314, 322 314, 316 326 Z"
+                                      fill="url(#grad-cartilage)" stroke="#0284C7" stroke-width="1.5"/>
+
+                                <!-- 桃橘膚色立體管狀外耳道 -->
+                                <path d="M 288 272 C 338 266, 396 266, 452 272 L 452 322 C 396 318, 338 322, 288 328 Z"
+                                      fill="url(#grad-canal)" stroke="#9A412B" stroke-width="2"/>
+                                <!-- 耳道內壁立體高光 -->
+                                <path d="M 304 292 Q 370 286 440 290" fill="none" stroke="#FFF7ED" stroke-width="3.2" stroke-linecap="round" opacity="0.65"/>
+                            </g>
+
+                            <!-- ==================== 3. 鼓膜 (Eardrum — 半透明珍珠粉白橢圓薄膜) ==================== -->
+                            <g id="part-eardrum" class="ear-part" onclick="selectPart('eardrum')" filter="url(#shadow-organ)">
+                                <ellipse cx="456" cy="298" rx="13" ry="27" transform="rotate(-18 456 298)"
+                                         fill="url(#grad-eardrum)" stroke="#7E6570" stroke-width="2.2"/>
+                                <!-- 珍珠光錐反光 -->
+                                <path d="M 454 298 L 448 317 L 459 313 Z" fill="#FFFFFF" opacity="0.95"/>
+                            </g>
+
+                            <!-- ==================== 4. 聽小骨：鎚骨/砧骨/蹬骨 (Auditory Ossicles) ==================== -->
+                            <g id="part-ossicles" class="ear-part" onclick="selectPart('ossicles')" filter="url(#shadow-organ)">
+                                <!-- 鎚骨 (Malleus) 貼附鼓膜 -->
+                                <path d="M 456 298 L 467 266 C 468 258, 478 258, 480 265 C 481 271, 476 276, 470 278 L 461 301 Z"
+                                      fill="url(#grad-bone-ivory)" stroke="#5C4D3C" stroke-width="1.8"/>
+                                <!-- 砧骨 (Incus) -->
+                                <path d="M 478 263 C 490 259, 502 262, 508 269 L 499 274 L 510 292 L 502 296 L 487 277 L 479 273 Z"
+                                      fill="url(#grad-bone-ivory)" stroke="#5C4D3C" stroke-width="1.8"/>
+                                <!-- 蹬骨 (Stapes) 連接卵圓窗 -->
+                                <path d="M 507 292 L 518 288 C 527 283, 534 281, 537 280 L 538 296 C 533 295, 526 294, 518 295 Z"
+                                      fill="none" stroke="#5C4D3C" stroke-width="3.6" stroke-linejoin="round"/>
+                                <path d="M 507 292 L 518 288 C 527 283, 534 281, 537 280 L 538 296 C 533 295, 526 294, 518 295 Z"
+                                      fill="none" stroke="#FFFDF8" stroke-width="2" stroke-linejoin="round"/>
+                                <ellipse cx="537" cy="288" rx="3.5" ry="9" fill="#FFFDF8" stroke="#5C4D3C" stroke-width="1.4"/>
+                            </g>
+
+                            <!-- ==================== 1. 耳廓 (Auricle — 柔和3D立體肌膚漸層) ==================== -->
+                            <g id="part-auricle" class="ear-part" onclick="selectPart('auricle')" filter="url(#shadow-stand)">
+                                <!-- 外耳廓主體 -->
+                                <path d="M 294 218 C 260 152, 178 164, 168 242 C 158 318, 192 396, 234 422 C 262 440, 294 426, 296 388 C 298 364, 288 346, 300 324 C 312 300, 310 248, 294 218 Z"
+                                      fill="url(#grad-auricle)" stroke="#9A512E" stroke-width="2.4"/>
+                                <!-- 外耳輪立體捲邊 (Helix) -->
+                                <path d="M 282 224 C 254 176, 196 186, 188 246 C 180 306, 208 368, 242 388"
+                                      fill="none" stroke="url(#grad-auricle-rim)" stroke-width="12" stroke-linecap="round"/>
+                                <!-- 耳舟深邃陰影 (Scapha) -->
+                                <path d="M 270 232 C 246 196, 204 204, 198 252 C 192 300, 214 348, 242 364"
+                                      fill="none" stroke="#8C4322" stroke-width="5.5" stroke-linecap="round" opacity="0.5"/>
+                                <!-- 對耳輪隆起 (Antihelix) -->
+                                <path d="M 256 242 C 234 216, 212 226, 208 264 C 204 302, 222 342, 246 354"
+                                      fill="none" stroke="#FDE8D7" stroke-width="8.5" stroke-linecap="round" opacity="0.82"/>
+                                <!-- 耳甲腔陰影 (Concha) -->
+                                <path d="M 276 264 C 250 256, 236 280, 240 310 C 244 334, 266 342, 286 324 Z"
+                                      fill="#843919" opacity="0.55"/>
+                                <!-- 外耳道入口 -->
+                                <ellipse cx="284" cy="296" rx="10" ry="17" fill="#471B0A"/>
+                                <!-- 耳屏立體高光 -->
+                                <path d="M 296 280 C 280 282, 278 308, 296 314" fill="#EBAE8B" stroke="#9A512E" stroke-width="1.8"/>
+                                <!-- 耳垂柔光 -->
+                                <ellipse cx="256" cy="394" rx="17" ry="19" fill="#FCE3D0" opacity="0.48"/>
+                            </g>
+
+                            <!-- ==================== 10 個海報風格彩色圓角膠囊雙語標籤層 ==================== -->
+                            <g id="labels-layer">
+
+                                <!-- 1. 耳廓 (Auricle) — 左側暖陶紅 #B86F56 -->
+                                <g class="label-pill-group" id="label-auricle" data-zone="outer" onclick="selectPart('auricle')">
+                                    <polyline points="208,196 176,162 135,162" fill="none" stroke="#B86F56" stroke-width="2"/>
+                                    <circle cx="208" cy="196" r="6" fill="#B86F56" class="dot-ring"/>
+                                    <circle cx="208" cy="196" r="4.2" fill="#B86F56" stroke="#FFFFFF" stroke-width="1.8"/>
+                                    <g transform="translate(88, 162)">
+                                        <rect x="-46" y="-16" width="92" height="32" rx="16" fill="#B86F56" filter="url(#shadow-pill)"/>
+                                        <text x="0" y="5" text-anchor="middle" class="font-black text-sm fill-white">耳廓</text>
+                                        <text x="0" y="32" text-anchor="middle" class="font-en text-xs font-bold fill-[#5C4033]">(Auricle)</text>
+                                    </g>
+                                </g>
+
+                                <!-- 2. 外耳道 (Ear Canal) — 左側暖陶紅 #B86F56 -->
+                                <g class="label-pill-group" id="label-earCanal" data-zone="outer" onclick="selectPart('earCanal')">
+                                    <polyline points="348,296 200,396 146,396" fill="none" stroke="#B86F56" stroke-width="2"/>
+                                    <circle cx="348" cy="296" r="6" fill="#B86F56" class="dot-ring"/>
+                                    <circle cx="348" cy="296" r="4.2" fill="#B86F56" stroke="#FFFFFF" stroke-width="1.8"/>
+                                    <g transform="translate(96, 396)">
+                                        <rect x="-50" y="-16" width="100" height="32" rx="16" fill="#B86F56" filter="url(#shadow-pill)"/>
+                                        <text x="0" y="5" text-anchor="middle" class="font-black text-sm fill-white">外耳道</text>
+                                        <text x="0" y="32" text-anchor="middle" class="font-en text-xs font-bold fill-[#5C4033]">(Ear Canal)</text>
+                                    </g>
+                                </g>
+
+                                <!-- 3. 鼓膜 (Eardrum) — 左側暖陶紅 #B86F56 -->
+                                <g class="label-pill-group" id="label-eardrum" data-zone="middle" onclick="selectPart('eardrum')">
+                                    <polyline points="452,306 324,468 255,468" fill="none" stroke="#B86F56" stroke-width="2"/>
+                                    <circle cx="452" cy="306" r="6" fill="#B86F56" class="dot-ring"/>
+                                    <circle cx="452" cy="306" r="4.2" fill="#B86F56" stroke="#FFFFFF" stroke-width="1.8"/>
+                                    <g transform="translate(208, 468)">
+                                        <rect x="-46" y="-16" width="92" height="32" rx="16" fill="#B86F56" filter="url(#shadow-pill)"/>
+                                        <text x="0" y="5" text-anchor="middle" class="font-black text-sm fill-white">鼓膜</text>
+                                        <text x="0" y="32" text-anchor="middle" class="font-en text-xs font-bold fill-[#5C4033]">(Eardrum)</text>
+                                    </g>
+                                </g>
+
+                                <!-- 4. 聽小骨：鎚骨/砧骨/蹬骨 (Auditory Ossicles) — 中上橄欖棕 #7C6C56 -->
+                                <g class="label-pill-group" id="label-ossicles" data-zone="middle" onclick="selectPart('ossicles')">
+                                    <line x1="472" y1="262" x2="412" y2="112" stroke="#7C6C56" stroke-width="1.8"/>
+                                    <line x1="498" y1="264" x2="412" y2="112" stroke="#7C6C56" stroke-width="1.8"/>
+                                    <circle cx="472" cy="262" r="4" fill="#7C6C56" stroke="#FFFFFF" stroke-width="1.5"/>
+                                    <circle cx="498" cy="264" r="4" fill="#7C6C56" stroke="#FFFFFF" stroke-width="1.5"/>
+                                    <g transform="translate(412, 76)">
+                                        <rect x="-126" y="-17" width="252" height="34" rx="17" fill="#7C6C56" filter="url(#shadow-pill)"/>
+                                        <text x="0" y="5" text-anchor="middle" class="font-black text-sm fill-white">聽小骨：鎚骨/砧骨/蹬骨</text>
+                                        <text x="0" y="33" text-anchor="middle" class="font-en text-xs font-bold fill-[#5C4033]">(Auditory Ossicles)</text>
+                                    </g>
+                                </g>
+
+                                <!-- 5. 半規管 (Semicircular Canals) — 右上鋼青藍 #4D6C87 -->
+                                <g class="label-pill-group" id="label-semicircular" data-zone="inner" onclick="selectPart('semicircular')">
+                                    <polyline points="566,210 660,104 712,104" fill="none" stroke="#4D6C87" stroke-width="2"/>
+                                    <circle cx="566" cy="210" r="6" fill="#4D6C87" class="dot-ring"/>
+                                    <circle cx="566" cy="210" r="4.2" fill="#4D6C87" stroke="#FFFFFF" stroke-width="1.8"/>
+                                    <g transform="translate(768, 104)">
+                                        <rect x="-56" y="-16" width="112" height="32" rx="16" fill="#4D6C87" filter="url(#shadow-pill)"/>
+                                        <text x="0" y="5" text-anchor="middle" class="font-black text-sm fill-white">半規管</text>
+                                        <text x="0" y="32" text-anchor="middle" class="font-en text-xs font-bold fill-[#334E68]">(Semicircular Canals)</text>
+                                    </g>
+                                </g>
+
+                                <!-- 6. 前庭 (Vestibule) — 右上鋼青藍 #4D6C87 -->
+                                <g class="label-pill-group" id="label-vestibule" data-zone="inner" onclick="selectPart('vestibule')">
+                                    <polyline points="562,282 688,180 732,180" fill="none" stroke="#4D6C87" stroke-width="2"/>
+                                    <circle cx="562" cy="282" r="6" fill="#4D6C87" class="dot-ring"/>
+                                    <circle cx="562" cy="282" r="4.2" fill="#4D6C87" stroke="#FFFFFF" stroke-width="1.8"/>
+                                    <g transform="translate(784, 180)">
+                                        <rect x="-50" y="-16" width="100" height="32" rx="16" fill="#4D6C87" filter="url(#shadow-pill)"/>
+                                        <text x="0" y="5" text-anchor="middle" class="font-black text-sm fill-white">前庭</text>
+                                        <text x="0" y="32" text-anchor="middle" class="font-en text-xs font-bold fill-[#334E68]">(Vestibule)</text>
+                                    </g>
+                                </g>
+
+                                <!-- 7. 耳蝸 (Cochlea) — 右中暖金棕 #A68B5B -->
+                                <g class="label-pill-group" id="label-cochlea" data-zone="inner" onclick="selectPart('cochlea')">
+                                    <polyline points="632,292 712,256 756,256" fill="none" stroke="#A68B5B" stroke-width="2"/>
+                                    <circle cx="632" cy="292" r="6" fill="#A68B5B" class="dot-ring"/>
+                                    <circle cx="632" cy="292" r="4.2" fill="#A68B5B" stroke="#FFFFFF" stroke-width="1.8"/>
+                                    <g transform="translate(806, 256)">
+                                        <rect x="-48" y="-16" width="96" height="32" rx="16" fill="#A68B5B" filter="url(#shadow-pill)"/>
+                                        <text x="0" y="5" text-anchor="middle" class="font-black text-sm fill-white">耳蝸</text>
+                                        <text x="0" y="32" text-anchor="middle" class="font-en text-xs font-bold fill-[#6B5735]">(Cochlea)</text>
+                                    </g>
+                                </g>
+
+                                <!-- 8. 聽神經 (Auditory Nerve) — 右中金黃色 #D4A64A -->
+                                <g class="label-pill-group" id="label-auditoryNerve" data-zone="inner" onclick="selectPart('auditoryNerve')">
+                                    <polyline points="668,266 724,332 752,332" fill="none" stroke="#D4A64A" stroke-width="2"/>
+                                    <circle cx="668" cy="266" r="6" fill="#D4A64A" class="dot-ring"/>
+                                    <circle cx="668" cy="266" r="4.2" fill="#D4A64A" stroke="#FFFFFF" stroke-width="1.8"/>
+                                    <g transform="translate(808, 332)">
+                                        <rect x="-54" y="-16" width="108" height="32" rx="16" fill="#D4A64A" filter="url(#shadow-pill)"/>
+                                        <text x="0" y="5" text-anchor="middle" class="font-black text-sm fill-white">聽神經</text>
+                                        <text x="0" y="32" text-anchor="middle" class="font-en text-xs font-bold fill-[#7A5B1D]">(Auditory Nerve)</text>
+                                    </g>
+                                </g>
+
+                                <!-- 9. 耳咽管 (Eustachian Tube) — 右下磚紅色 #B84D45 -->
+                                <g class="label-pill-group" id="label-eustachian" data-zone="middle" onclick="selectPart('eustachian')">
+                                    <polyline points="590,414 712,408 750,408" fill="none" stroke="#B84D45" stroke-width="2"/>
+                                    <circle cx="590" cy="414" r="6" fill="#B84D45" class="dot-ring"/>
+                                    <circle cx="590" cy="414" r="4.2" fill="#B84D45" stroke="#FFFFFF" stroke-width="1.8"/>
+                                    <g transform="translate(806, 408)">
+                                        <rect x="-54" y="-16" width="108" height="32" rx="16" fill="#B84D45" filter="url(#shadow-pill)"/>
+                                        <text x="0" y="5" text-anchor="middle" class="font-black text-sm fill-white">耳咽管</text>
+                                        <text x="0" y="32" text-anchor="middle" class="font-en text-xs font-bold fill-[#7C2D27]">(Eustachian Tube)</text>
+                                    </g>
+                                </g>
+
+                                <!-- 10. 顳骨 (Temporal Bone) — 右下暖灰褐 #8C7A6B -->
+                                <g class="label-pill-group" id="label-temporalBone" data-zone="outer" onclick="selectPart('temporalBone')">
+                                    <polyline points="635,340 726,484 756,484" fill="none" stroke="#8C7A6B" stroke-width="2"/>
+                                    <circle cx="635" cy="340" r="6" fill="#8C7A6B" class="dot-ring"/>
+                                    <circle cx="635" cy="340" r="4.2" fill="#8C7A6B" stroke="#FFFFFF" stroke-width="1.8"/>
+                                    <g transform="translate(806, 484)">
+                                        <rect x="-48" y="-16" width="96" height="32" rx="16" fill="#8C7A6B" filter="url(#shadow-pill)"/>
+                                        <text x="0" y="5" text-anchor="middle" class="font-black text-sm fill-white">顳骨</text>
+                                        <text x="0" y="32" text-anchor="middle" class="font-en text-xs font-bold fill-[#5C4E42]">(Temporal Bone)</text>
+                                    </g>
+                                </g>
+
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- 下方：4D 玩具拆解與分區控制卡 (呼應海報底部白色圓角卡) -->
+                <div class="bg-white/95 rounded-3xl border-2 border-[#E8D9C3] shadow-lg p-4 sm:p-5 space-y-4">
+                    
+                    <!-- 分區篩選膠囊按鈕 -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-[#EFE3D0]">
+                        <span class="text-sm font-black text-[#6B4423] flex items-center gap-1.5">
+                            <span>🗺️</span> 構造分區探索：
+                        </span>
+                        <div class="flex flex-wrap gap-1.5 sm:gap-2">
+                            <button type="button" onclick="filterZone('all')" id="zone-btn-all"
+                                class="zone-btn px-3 py-1.5 rounded-full text-xs font-black transition bg-[#8B4E1A] text-white shadow-sm">
+                                全部顯示
+                            </button>
+                            <button type="button" onclick="filterZone('outer')" id="zone-btn-outer"
+                                class="zone-btn px-3 py-1.5 rounded-full text-xs font-bold transition bg-[#F5E6D3] text-[#7A4B2A] hover:bg-[#EBD4B7]">
+                                外耳 (External Ear)
+                            </button>
+                            <button type="button" onclick="filterZone('middle')" id="zone-btn-middle"
+                                class="zone-btn px-3 py-1.5 rounded-full text-xs font-bold transition bg-[#FCE3D2] text-[#8F4222] hover:bg-[#F7CEB3]">
+                                中耳 (Middle Ear)
+                            </button>
+                            <button type="button" onclick="filterZone('inner')" id="zone-btn-inner"
+                                class="zone-btn px-3 py-1.5 rounded-full text-xs font-bold transition bg-[#FEF0C7] text-[#855814] hover:bg-[#FDE293]">
+                                內耳 (Internal Ear)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4D 玩具拆解模擬滑桿 -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="w-full sm:w-auto">
+                            <div class="flex items-center gap-2 font-black text-sm text-[#3D2B1F]">
+                                <span>🧩 4D 玩具拆解模擬滑桿</span>
+                                <span id="explode-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-[#D9822B] text-white font-bold">組合狀態 0%</span>
+                            </div>
+                            <p class="text-xs text-[#7A6352] mt-0.5">拉動滑桿展開耳廓、軟骨、顳骨、聽小骨與內耳迷路（超過 15% 自動淡出引線）</p>
+                        </div>
+
+                        <div class="flex items-center gap-2.5 w-full sm:w-auto">
+                            <button type="button" onclick="setExplode(0)"
+                                class="px-3 py-1.5 rounded-xl bg-[#FDF8F0] border border-[#DEC9AC] text-xs font-bold text-[#6B4423] hover:bg-[#F4E6D0] transition whitespace-nowrap">
+                                🔄 復原組合
+                            </button>
+                            <input type="range" id="explode-slider" min="0" max="100" value="0" oninput="handleExplodeSlider(this.value)"
+                                class="poster-slider flex-1 sm:w-36">
+                            <button type="button" onclick="setExplode(100)"
+                                class="px-3 py-1.5 rounded-xl bg-[#D9822B] hover:bg-[#B8651B] text-xs font-bold text-white transition whitespace-nowrap shadow-sm">
+                                🧩 一鍵全拆解
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右側：親子共學器官解說卡 + 快速點選清單 (佔 5 欄) -->
+            <div class="lg:col-span-5 flex flex-col gap-4">
+                
+                <!-- 親子共學器官解說卡 -->
+                <div class="bg-white/95 rounded-3xl border-2 border-[#E2C7A0] shadow-xl p-5 sm:p-6 relative overflow-hidden">
+                    <div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-[#FEF0C7]/60 pointer-events-none"></div>
+
+                    <!-- 分區標籤與語音朗讀控制 -->
+                    <div class="flex items-center justify-between gap-2 mb-3 relative z-10">
+                        <span id="detail-zone-badge" class="inline-flex items-center gap-1.5 text-xs font-black px-3 py-1 rounded-full bg-[#F5E6D3] text-[#7A4B2A]">
+                            👂 外耳 (External Ear)
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="speakCurrentPart()"
+                                class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#D9822B] hover:bg-[#B8651B] text-white font-bold text-xs shadow-sm transition active:scale-95">
+                                <span>🔊</span> <span>語音導覽朗讀</span>
+                            </button>
+                            <button type="button" onclick="stopSpeech()"
+                                class="px-2.5 py-1.5 rounded-full bg-[#F4E6D0] hover:bg-[#E8D2B0] text-[#6B4423] font-bold text-xs transition" title="停止朗讀">
+                                ⏹️ 停止
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 中英文器官標題 -->
+                    <div class="mb-4 relative z-10">
+                        <h2 id="detail-name" class="text-2xl sm:text-3xl font-black text-[#3D2B1F]">耳廓</h2>
+                        <div id="detail-en" class="font-en text-base font-bold text-[#9A7E66]">Auricle</div>
+                    </div>
+
+                    <!-- 💡 超好懂生活比喻 -->
+                    <div class="bg-gradient-to-r from-[#FFF9EE] to-[#FDF2DE] border-2 border-[#EED9B7] rounded-2xl p-3.5 mb-4 flex items-center gap-3.5 relative z-10">
+                        <div id="detail-icon" class="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-2xl shrink-0 border border-[#F0DEC0]">
+                            📡
+                        </div>
+                        <div>
+                            <div class="text-xs font-black text-[#B8651B] tracking-wider">💡 超好懂生活比喻</div>
+                            <div id="detail-metaphor" class="text-base font-black text-[#3D2B1F] mt-0.5">
+                                就像「衛星接收天線 / 集音漏斗」
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 🔬 它的秘密任務 -->
+                    <div class="space-y-3 relative z-10">
+                        <div>
+                            <h3 class="text-xs font-black text-[#9A7E66] uppercase tracking-wider mb-1.5">🔬 它的秘密任務</h3>
+                            <div id="detail-desc" class="text-[#4A3728] leading-relaxed font-medium text-sm sm:text-base space-y-1.5">
+                                <!-- 動態填入文字或聽小骨三兄弟分點 -->
+                            </div>
+                        </div>
+
+                        <!-- 🧩 4D 實體玩具尋找提示 -->
+                        <div class="bg-[#FAF4EA] border border-[#E6D5BC] rounded-2xl p-3.5">
+                            <div class="flex items-center gap-1.5 text-xs font-black text-[#8B4E1A] mb-1">
+                                <span>🧩</span> 4D 實體玩具尋找提示（4D Master 22件模型）：
+                            </div>
+                            <p id="detail-tip" class="text-xs sm:text-sm text-[#6B5544] leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 10 大構造快速點選膠囊區 (方便拆解時直接切換) -->
+                <div class="bg-white/95 rounded-3xl border-2 border-[#E8D9C3] shadow-lg p-4 sm:p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-black text-[#3D2B1F] text-sm sm:text-base flex items-center gap-1.5">
+                            <span>📚</span> 10 大構造快速導覽
+                        </h3>
+                        <span class="text-xs text-[#9A7E66]">點擊切換解說</span>
+                    </div>
+                    <div id="quick-parts-grid" class="grid grid-cols-2 gap-2">
+                        <!-- 由 JS 動態生成對照海報分色的膠囊按鈕 -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================================================================== -->
+        <!-- 頁籤二：🎵 聽覺與平衡實驗室 (三大互動模擬器，子頁籤切換) -->
+        <!-- ================================================================== -->
+        <section id="section-lab" class="hidden space-y-5">
+            
+            <!-- 實驗室子頁籤切換列 -->
+            <div class="bg-white/95 rounded-3xl border-2 border-[#E8D9C3] shadow-md p-2.5 flex flex-wrap justify-center gap-2">
+                <button type="button" onclick="switchLabSubTab('sound')" id="lab-subtab-sound"
+                    class="flex-1 sm:flex-initial px-4 py-2.5 rounded-2xl font-black text-xs sm:text-sm transition bg-[#D9822B] text-white shadow-sm">
+                    1. 🎵 聲音大冒險（耳蝸共振）
+                </button>
+                <button type="button" onclick="switchLabSubTab('pressure')" id="lab-subtab-pressure"
+                    class="flex-1 sm:flex-initial px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-[#FDF8F0] text-[#7A5330] hover:bg-[#F5E8D3]">
+                    2. ✈️ 坐飛機與爬高山耳鳴
+                </button>
+                <button type="button" onclick="switchLabSubTab('balance')" id="lab-subtab-balance"
+                    class="flex-1 sm:flex-initial px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-[#FDF8F0] text-[#7A5330] hover:bg-[#F5E8D3]">
+                    3. 🌀 轉圈圈頭暈原理
+                </button>
+            </div>
+
+            <!-- ==================== 實驗 1：聲音大冒險 ==================== -->
+            <div id="lab-panel-sound" class="bg-white/95 rounded-3xl border-2 border-[#E8D9C3] shadow-xl p-5 sm:p-7">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-[#FEF0C7] text-[#855814] font-black text-xs">實驗 1：聲波傳導與耳蝸共振模擬</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-[#3D2B1F] mt-1.5">🎵 聲音大冒險：空氣振動 ➔ 鼓膜 ➔ 聽小骨放大 ➔ 耳蝸毛細胞</h2>
+                    </div>
+                    <span id="sound-status-badge" class="px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 font-black text-xs">
+                        😊 舒適音量 (60 dB) • 中音鋼琴
+                    </span>
+                </div>
+
+                <!-- 互動 SVG 動畫舞台 -->
+                <div class="rounded-2xl bg-[#1E2430] border-2 border-[#E2C7A0] overflow-hidden p-2 mb-5">
+                    <svg viewBox="0 0 780 250" class="w-full h-auto max-h-[270px]">
+                        <rect x="10" y="10" width="225" height="230" rx="14" fill="rgba(251, 191, 36, 0.08)" stroke="rgba(251, 191, 36, 0.28)" stroke-dasharray="4 4"/>
+                        <text x="122" y="30" text-anchor="middle" fill="#FCD34D" font-size="11" font-weight="bold">1. 外耳：聲波傳入</text>
+
+                        <rect x="245" y="10" width="215" height="230" rx="14" fill="rgba(56, 189, 248, 0.08)" stroke="rgba(56, 189, 248, 0.28)" stroke-dasharray="4 4"/>
+                        <text x="352" y="30" text-anchor="middle" fill="#7DD3FC" font-size="11" font-weight="bold">2. 中耳：鼓膜 ＋ 聽小骨放大 1.3 倍</text>
+
+                        <rect x="470" y="10" width="300" height="230" rx="14" fill="rgba(244, 63, 94, 0.08)" stroke="rgba(244, 63, 94, 0.28)" stroke-dasharray="4 4"/>
+                        <text x="620" y="30" text-anchor="middle" fill="#FDA4AF" font-size="11" font-weight="bold">3. 內耳耳蝸展開共振 ➔ 聽神經送往大腦</text>
+
+                        <!-- 聲源圖示 -->
+                        <g transform="translate(46, 132)">
+                            <circle cx="0" cy="0" r="24" fill="#F59E0B" opacity="0.2"/>
+                            <text id="sound-source-emoji" x="0" y="10" text-anchor="middle" font-size="30">🎹</text>
+                            <text id="sound-source-label" x="0" y="38" text-anchor="middle" fill="#FDE047" font-size="10.5" font-weight="bold">中音鋼琴</text>
+                        </g>
+
+                        <!-- 動態聲波弧線 -->
+                        <g id="lab1-waves-group">
+                            <path id="wave-arc-1" d="M 86 105 Q 102 132 86 159" fill="none" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>
+                            <path id="wave-arc-2" d="M 118 96 Q 138 132 118 168" fill="none" stroke="#FBBF24" stroke-width="3" stroke-linecap="round" opacity="0.82"/>
+                            <path id="wave-arc-3" d="M 150 90 Q 172 132 150 174" fill="none" stroke="#FBBF24" stroke-width="3" stroke-linecap="round" opacity="0.62"/>
+                            <path id="wave-arc-4" d="M 182 96 Q 202 132 182 168" fill="none" stroke="#FBBF24" stroke-width="3" stroke-linecap="round" opacity="0.42"/>
+                        </g>
+
+                        <!-- 外耳道壁 -->
+                        <line x1="120" y1="88" x2="255" y2="92" stroke="#FB923C" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="120" y1="176" x2="255" y2="172" stroke="#FB923C" stroke-width="5" stroke-linecap="round"/>
+
+                        <!-- 鼓膜 -->
+                        <g id="lab1-eardrum-group">
+                            <ellipse cx="262" cy="132" rx="8" ry="39" fill="rgba(186, 230, 253, 0.78)" stroke="#38BDF8" stroke-width="3"/>
+                            <text x="262" y="194" text-anchor="middle" fill="#BAE6FD" font-size="10.5" font-weight="bold">鼓膜振動</text>
+                        </g>
+
+                        <!-- 聽小骨三連桿 -->
+                        <g id="lab1-ossicles-group">
+                            <line x1="264" y1="132" x2="306" y2="96" stroke="#F8FAFC" stroke-width="6" stroke-linecap="round"/>
+                            <circle cx="306" cy="96" r="7" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+                            <path d="M 306 96 L 348 93 L 356 130" fill="none" stroke="#E2E8F0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M 356 130 L 386 120 L 386 140 Z" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"/>
+                            <rect x="386" y="116" width="6" height="28" rx="2" fill="#FDE047"/>
+                            <text x="332" y="194" text-anchor="middle" fill="#F8FAFC" font-size="10.5" font-weight="bold">鎚骨 ➔ 砧骨 ➔ 蹬骨</text>
+                            <text x="332" y="210" text-anchor="middle" fill="#FDE047" font-size="9.5">(槓桿放大振動力道)</text>
+                        </g>
+
+                        <!-- 展開的耳蝸共振區 -->
+                        <g transform="translate(485, 96)">
+                            <path d="M 0 12 L 195 20 C 205 20, 205 52, 195 52 L 0 60 Z" fill="rgba(251, 113, 133, 0.22)" stroke="#FB7185" stroke-width="2.5"/>
+                            <text x="38" y="6" text-anchor="middle" fill="#FDA4AF" font-size="10" font-weight="bold">耳蝸入口 (高音)</text>
+                            <text x="162" y="6" text-anchor="middle" fill="#93C5FD" font-size="10" font-weight="bold">耳蝸深處 (低音)</text>
+                            <line x1="6" y1="36" x2="192" y2="36" stroke="#FECDD3" stroke-width="2" stroke-dasharray="3 2"/>
+
+                            <!-- 動態共振毛細胞高亮區 -->
+                            <g id="cochlea-resonance-zone" transform="translate(98, 36)">
+                                <ellipse cx="0" cy="0" rx="22" ry="16" fill="#FDE047" opacity="0.48"/>
+                                <line x1="-10" y1="-12" x2="-10" y2="12" stroke="#FDE047" stroke-width="3" stroke-linecap="round"/>
+                                <line x1="0" y1="-16" x2="0" y2="16" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+                                <line x1="10" y1="-12" x2="10" y2="12" stroke="#FDE047" stroke-width="3" stroke-linecap="round"/>
+                            </g>
+
+                            <!-- 聽神經電訊號 -->
+                            <path d="M 202 36 C 225 36, 236 56, 250 76" fill="none" stroke="#FACC15" stroke-width="4" stroke-linecap="round"/>
+                            <path id="lab1-nerve-spark" d="M 202 36 C 225 36, 236 56, 250 76" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" class="nerve-impulse"/>
+
+                            <!-- 大腦 -->
+                            <g transform="translate(248, 100)">
+                                <circle cx="0" cy="0" r="22" fill="#F43F5E" opacity="0.25"/>
+                                <text x="0" y="9" text-anchor="middle" font-size="28">🧠</text>
+                                <text x="0" y="34" text-anchor="middle" fill="#FDE047" font-size="10" font-weight="bold">大腦聽見聲音！</text>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- 雙滑桿控制區 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#FAF4EA] p-4 rounded-2xl border border-[#E6D5BC]">
+                    <div>
+                        <div class="flex justify-between text-xs font-black text-[#4A3728] mb-1.5">
+                            <span>🔊 音量大小 (30dB ～ 110dB)：</span>
+                            <span id="db-value-label" class="text-[#B8651B]">60 dB (正常聊天)</span>
+                        </div>
+                        <input type="range" id="sound-db-slider" min="30" max="110" value="60" oninput="updateSoundLab()" class="poster-slider w-full">
+                        <div class="flex justify-between text-[11px] font-bold text-[#8C7A6B] mt-1">
+                            <span>🤫 30dB 悄悄話</span>
+                            <span>🗣️ 60dB 聊天</span>
+                            <span>📢 110dB 演唱會</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-black text-[#4A3728] mb-1.5">
+                            <span>🎼 音調高低 (100Hz ～ 4000Hz)：</span>
+                            <span id="pitch-value-label" class="text-[#B84D45]">1000 Hz (耳蝸中段共振)</span>
+                        </div>
+                        <input type="range" id="sound-pitch-slider" min="0" max="100" value="50" oninput="updateSoundLab()" class="poster-slider w-full">
+                        <div class="flex justify-between text-[11px] font-bold text-[#8C7A6B] mt-1">
+                            <span>🥁 100Hz 低音大鼓</span>
+                            <span>🎹 1000Hz 中音</span>
+                            <span>🪈 4000Hz 高音笛子</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 護耳警示提示框 -->
+                <div id="sound-safety-tip" class="mt-4 px-4 py-3 rounded-2xl bg-emerald-50 border-2 border-emerald-200 text-xs sm:text-sm font-bold text-emerald-900">
+                    ✅ 60 分貝是很舒服的音量！鼓膜與聽小骨穩定振動，耳蝸裡的感覺毛細胞非常健康喔！
+                </div>
+            </div>
+
+            <!-- ==================== 實驗 2：坐飛機與爬高山為什麼會耳鳴 ==================== -->
+            <div id="lab-panel-pressure" class="hidden bg-white/95 rounded-3xl border-2 border-[#E8D9C3] shadow-xl p-5 sm:p-7">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 font-black text-xs">實驗 2：耳咽管氣壓平衡模擬</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-[#3D2B1F] mt-1.5">✈️ 坐飛機與爬高山為什麼會耳鳴？</h2>
+                    </div>
+                    <span id="pressure-badge" class="px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 font-black text-xs">
+                        😊 平地正常氣壓 • 鼓膜平坦舒適
+                    </span>
+                </div>
+
+                <div class="relative rounded-2xl bg-[#1E2430] border-2 border-[#E2C7A0] overflow-hidden p-3 mb-5 flex flex-col items-center">
+                    <svg viewBox="0 0 520 230" class="w-full max-w-2xl h-auto">
+                        <!-- 外界環境 -->
+                        <rect x="12" y="14" width="205" height="195" rx="14" fill="rgba(56, 189, 248, 0.1)"/>
+                        <text x="114" y="36" text-anchor="middle" fill="#7DD3FC" font-size="11.5" font-weight="bold">外界大氣環境 (外耳道)</text>
+                        <text id="lab2-outside-press-text" x="114" y="56" text-anchor="middle" fill="#BAE6FD" font-size="11">外界氣壓：1013 hPa</text>
+                        <!-- 空氣分子點點 (外界) -->
+                        <g id="lab2-air-outside" fill="#7DD3FC" opacity="0.65">
+                            <circle cx="55" cy="90" r="3.5"/><circle cx="110" cy="85" r="3.5"/><circle cx="165" cy="95" r="3.5"/>
+                            <circle cx="75" cy="130" r="3.5"/><circle cx="135" cy="128" r="3.5"/><circle cx="178" cy="140" r="3.5"/>
+                            <circle cx="60" cy="168" r="3.5"/><circle cx="120" cy="172" r="3.5"/><circle cx="168" cy="176" r="3.5"/>
+                        </g>
+
+                        <!-- 中耳鼓室 -->
+                        <path d="M 240 44 L 420 44 C 444 44, 456 66, 456 112 C 456 148, 434 164, 404 164 L 312 164 L 240 164 Z"
+                              fill="rgba(251, 146, 60, 0.16)" stroke="#FB923C" stroke-width="2.5"/>
+                        <text x="348" y="70" text-anchor="middle" fill="#FDBA74" font-size="11.5" font-weight="bold">中耳鼓室 (密閉空氣腔)</text>
+                        <text id="lab2-middle-press-text" x="348" y="90" text-anchor="middle" fill="#FED7AA" font-size="11">中耳氣壓：1013 hPa</text>
+
+                        <!-- 鼓膜動態彎曲線 -->
+                        <path id="lab2-eardrum-curve" d="M 240 48 Q 240 105 240 160" fill="none" stroke="#38BDF8" stroke-width="7.5" stroke-linecap="round"/>
+                        <text id="lab2-eardrum-state" x="240" y="186" text-anchor="middle" fill="#38BDF8" font-size="11.5" font-weight="bold">鼓膜狀態：平坦舒適</text>
+
+                        <!-- 壓力方向箭頭 -->
+                        <text id="lab2-force-arrow" x="240" y="114" text-anchor="middle" fill="#FDE047" font-size="24" font-weight="bold"></text>
+
+                        <!-- 耳咽管通道與閥門 -->
+                        <g id="lab2-eustachian-valve">
+                            <path d="M 332 164 L 415 212" stroke="#F43F5E" stroke-width="4.5" stroke-linecap="round"/>
+                            <path d="M 310 164 L 393 212" stroke="#F43F5E" stroke-width="4.5" stroke-linecap="round"/>
+                            <line id="lab2-valve-gate" x1="318" y1="178" x2="346" y2="168" stroke="#FDE047" stroke-width="5.5" stroke-linecap="round"/>
+                            <text id="lab2-airflow-arrow" x="364" y="196" text-anchor="middle" fill="#4ADE80" font-size="16" font-weight="bold" opacity="0">💨</text>
+                            <text id="lab2-valve-label" x="424" y="200" text-anchor="start" fill="#FDA4AF" font-size="11" font-weight="bold">🔒 耳咽管關閉</text>
+                        </g>
+                    </svg>
+
+                    <div id="lab2-status-banner" class="mt-2 px-4 py-1.5 rounded-full bg-slate-800/95 text-emerald-300 text-xs sm:text-sm font-bold border border-slate-700 text-center">
+                        😊 內外氣壓一樣大，鼓膜平坦不緊繃，完全不會耳鳴！
+                    </div>
+                </div>
+
+                <!-- 情境按鈕與吞口水動作 -->
+                <div class="bg-[#FAF4EA] p-4 rounded-2xl border border-[#E6D5BC] space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <button type="button" onclick="setAltitudeScenario('ground')"
+                            class="py-2.5 px-3 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs sm:text-sm font-black transition">
+                            🏠 平地正常氣壓
+                        </button>
+                        <button type="button" onclick="setAltitudeScenario('climb')"
+                            class="py-2.5 px-3 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs sm:text-sm font-black transition">
+                            🛫 飛機起飛（外界氣壓變低）
+                        </button>
+                        <button type="button" onclick="setAltitudeScenario('descend')"
+                            class="py-2.5 px-3 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-900 text-xs sm:text-sm font-black transition">
+                            🛬 快速降落（外界氣壓變高）
+                        </button>
+                    </div>
+                    <button type="button" onclick="equalizeEarPressure()"
+                        class="w-full py-3 rounded-xl bg-[#D9822B] hover:bg-[#B8651B] text-white font-black text-sm shadow-md transition active:scale-95 flex items-center justify-center gap-2">
+                        <span>🥱</span> 吞口水 / 打哈欠（打開耳咽管、氣流流通平衡氣壓！）
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==================== 實驗 3：轉圈圈為什麼會頭暈 ==================== -->
+            <div id="lab-panel-balance" class="hidden bg-white/95 rounded-3xl border-2 border-[#E8D9C3] shadow-xl p-5 sm:p-7">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 font-black text-xs">實驗 3：半規管內淋巴液慣性模擬</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-[#3D2B1F] mt-1.5">🌀 轉圈圈「突然停下來」為什麼會頭暈？</h2>
+                    </div>
+                    <span id="balance-badge" class="px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 font-black text-xs">
+                        🧘 靜止站立 • 毛細胞直立平靜
+                    </span>
+                </div>
+
+                <div class="relative rounded-2xl bg-[#1E2430] border-2 border-[#E2C7A0] overflow-hidden p-3 mb-5 flex flex-col items-center">
+                    <svg viewBox="0 0 500 230" class="w-full max-w-2xl h-auto">
+                        <!-- 左側小朋友表情 -->
+                        <g transform="translate(95, 110)">
+                            <circle cx="0" cy="0" r="48" fill="rgba(251, 146, 60, 0.14)" stroke="#FB923C" stroke-width="2" stroke-dasharray="5 4"/>
+                            <text id="lab3-kid-emoji" x="0" y="14" text-anchor="middle" font-size="44">🧒</text>
+                            <text id="lab3-kid-state" x="0" y="68" text-anchor="middle" fill="#FDE047" font-size="11.5" font-weight="bold">身體：靜止站立</text>
+                        </g>
+
+                        <!-- 右側半規管內部放大 -->
+                        <g transform="translate(325, 110)">
+                            <circle cx="0" cy="0" r="80" fill="none" stroke="#C2410C" stroke-width="26"/>
+                            <circle cx="0" cy="0" r="80" fill="none" stroke="#FED7AA" stroke-width="20"/>
+
+                            <!-- 內淋巴液藍色流動點 -->
+                            <g id="lab3-fluid-dots">
+                                <circle cx="0" cy="-80" r="4.8" fill="#0284C7"/>
+                                <circle cx="80" cy="0" r="4.8" fill="#0284C7"/>
+                                <circle cx="-80" cy="0" r="4.8" fill="#0284C7"/>
+                                <circle cx="56" cy="-56" r="4.8" fill="#0284C7"/>
+                                <circle cx="-56" cy="-56" r="4.8" fill="#0284C7"/>
+                                <circle cx="56" cy="56" r="4.8" fill="#0284C7"/>
+                                <circle cx="-56" cy="56" r="4.8" fill="#0284C7"/>
+                            </g>
+
+                            <!-- 頂帽與感覺毛細胞 -->
+                            <rect x="-18" y="68" width="36" height="14" rx="5" fill="#EA580C"/>
+                            <g id="lab3-hair-bundle" transform="translate(0, 70) rotate(0)">
+                                <path d="M -12 0 C -12 -28, 12 -28, 12 0 Z" fill="rgba(56, 189, 248, 0.55)" stroke="#0284C7" stroke-width="2"/>
+                                <line x1="-5" y1="0" x2="-5" y2="-18" stroke="#DC2626" stroke-width="2.6" stroke-linecap="round"/>
+                                <line x1="0" y1="0" x2="0" y2="-20" stroke="#DC2626" stroke-width="2.6" stroke-linecap="round"/>
+                                <line x1="5" y1="0" x2="5" y2="-18" stroke="#DC2626" stroke-width="2.6" stroke-linecap="round"/>
+                            </g>
+
+                            <text x="0" y="-14" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="bold">半規管內部放大</text>
+                            <text id="lab3-fluid-desc" x="0" y="6" text-anchor="middle" fill="#7DD3FC" font-size="10.5">內淋巴液靜止不動</text>
+                            <text id="lab3-brain-msg" x="0" y="26" text-anchor="middle" fill="#86EFAC" font-size="11" font-weight="bold">大腦收到：身體很穩！</text>
+                        </g>
+                    </svg>
+
+                    <div id="lab3-status-banner" class="mt-2 px-4 py-1.5 rounded-full bg-slate-800/95 text-emerald-300 text-xs sm:text-sm font-bold border border-slate-700 text-center">
+                        🧘 身體沒動時，半規管裡的毛細胞直直站好，完全不會頭暈！
+                    </div>
+                </div>
+
+                <div class="bg-[#FAF4EA] p-4 rounded-2xl border border-[#E6D5BC] space-y-2.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <button type="button" onclick="setBalanceState('spin')"
+                            class="py-3 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-black shadow-sm transition active:scale-95">
+                            1. 🌀 開始快速轉圈圈
+                        </button>
+                        <button type="button" onclick="setBalanceState('stop')"
+                            class="py-3 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-black shadow-sm transition active:scale-95">
+                            2. 🛑 突然停下來！
+                        </button>
+                        <button type="button" onclick="setBalanceState('calm')"
+                            class="py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black shadow-sm transition active:scale-95">
+                            🔄 恢復平靜
+                        </button>
+                    </div>
+                    <p class="text-xs text-[#7A6352] text-center font-medium">
+                        💡 親子白話原理：腳已經停下來了，但耳朵半規管裡的水（內淋巴液）因為慣性還在繼續轉，把毛細胞推歪，大腦就以為世界還在旋轉！
+                    </p>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ================================================================== -->
+        <!-- 頁籤三：🏆 親子問答挑戰 (6 題趣味闖關) -->
+        <!-- ================================================================== -->
+        <section id="section-quiz" class="hidden max-w-3xl mx-auto">
+            <div class="bg-white/95 rounded-3xl border-2 border-[#E8D9C3] shadow-xl overflow-hidden">
+                <!-- 測驗頂部橫幅 -->
+                <div class="p-6 text-white flex flex-wrap items-center justify-between gap-4"
+                     style="background: linear-gradient(90deg, #D9822B 0%, #B85F19 100%);">
+                    <div>
+                        <span class="bg-white/25 text-white text-xs font-black px-3 py-1 rounded-full">耳朵小小科學家闖關遊戲</span>
+                        <h2 class="text-2xl font-black mt-1.5">🏆 耳朵構造與聽覺平衡大挑戰</h2>
+                    </div>
+                    <div class="flex items-center gap-3 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-2xl">
+                        <span class="text-2xl">⭐</span>
+                        <div>
+                            <div class="text-xs font-bold text-amber-100">目前得分</div>
+                            <div id="quiz-score" class="text-xl font-black">0 / 6</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 題目進行區 -->
+                <div id="quiz-container" class="p-6 sm:p-8">
+                    <div class="flex items-center justify-between text-xs font-bold text-[#8C7A6B] mb-2">
+                        <span id="quiz-progress-text">第 1 題，共 6 題</span>
+                        <button type="button" onclick="speakQuizQuestion()" class="text-[#B8651B] hover:underline flex items-center gap-1 font-black">
+                            <span>🔊</span> 唸出題目
+                        </button>
+                    </div>
+                    <div class="w-full h-2.5 bg-[#F4E6D0] rounded-full overflow-hidden mb-6">
+                        <div id="quiz-progress-bar" class="h-full bg-[#D9822B] transition-all duration-300" style="width: 16.6%;"></div>
+                    </div>
+
+                    <h3 id="quiz-question" class="text-xl sm:text-2xl font-black text-[#3D2B1F] mb-6 leading-snug">
+                        題目載入中...
+                    </h3>
+
+                    <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-6"></div>
+
+                    <div id="quiz-feedback" class="hidden rounded-2xl p-4 mb-6 border-2"></div>
+
+                    <div class="flex justify-end">
+                        <button type="button" id="btn-next-quiz" onclick="nextQuizQuestion()"
+                            class="hidden px-6 py-3 rounded-2xl bg-[#D9822B] hover:bg-[#B8651B] text-white font-black text-sm shadow-md transition">
+                            下一題 ➡️
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 結算獎盃畫面 -->
+                <div id="quiz-result" class="hidden p-8 text-center space-y-4">
+                    <div class="text-6xl">🏆👂🎉</div>
+                    <h3 class="text-2xl sm:text-3xl font-black text-[#8B4E1A]">恭喜獲得「耳朵小小科學家」獎盃！</h3>
+                    <p id="quiz-result-text" class="text-[#5C4738] font-medium text-base max-w-md mx-auto"></p>
+                    <div class="pt-4 flex flex-wrap justify-center gap-3">
+                        <button type="button" onclick="restartQuiz()"
+                            class="px-8 py-3.5 rounded-2xl bg-[#D9822B] hover:bg-[#B8651B] text-white font-black shadow-md transition">
+                            🔄 重新挑戰
+                        </button>
+                        <button type="button" onclick="switchMainTab('explore')"
+                            class="px-6 py-3.5 rounded-2xl bg-[#F4E6D0] hover:bg-[#E8D2B0] text-[#6B4423] font-black transition">
+                            🔍 回到 4D 耳朵模型
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="relative z-10 mt-auto py-4 text-center text-xs text-[#8C7A6B] border-t border-[#E8D9C3]/70 bg-white/40">
+        3D 耳朵構造剖析與聽覺平衡實驗室 (3D EAR ANATOMY &amp; BALANCE LAB) • 4D MASTER 22-PARTS 親子共學互動版
+    </footer>
+
+    <!-- ==================== JavaScript 完整互動邏輯 ==================== -->
+    <script>
+        // 10 大海報對應耳朵構造資料庫
+        const EAR_PARTS = {
+            auricle: {
+                id: 'auricle',
+                name: '耳廓',
+                en: 'Auricle',
+                zone: 'outer',
+                zoneLabel: '👂 外耳 (External Ear)',
+                zoneColor: 'bg-[#F5E6D3] text-[#7A4B2A]',
+                pillColor: '#B86F56',
+                icon: '📡',
+                metaphor: '就像「衛星接收天線 / 集音漏斗」',
+                descHtml: '<p>長在頭兩側、有著凹凸波浪皺摺的軟骨構造。它能像衛星天線一樣捕捉四面八方的聲波，把聲音集中導入外耳道，還能幫我們分辨聲音是從前方、後方還是上下傳來的喔！</p>',
+                descSpeech: '長在頭兩側、有著凹凸波浪皺摺的軟骨構造。它能像衛星天線一樣捕捉四面八方的聲波，把聲音集中導入外耳道，還能幫我們分辨聲音傳來的方向！',
+                tip: '在 4D Master 22 件模型中，這個大大的粉膚色耳廓其實是由「上耳輪、中耳甲、下耳垂」三塊拼圖零件卡榫組合成的！',
+                explode: { x: -95, y: 0, scale: 1 }
+            },
+            earCanal: {
+                id: 'earCanal',
+                name: '外耳道',
+                en: 'Ear Canal',
+                zone: 'outer',
+                zoneLabel: '👂 外耳 (External Ear)',
+                zoneColor: 'bg-[#F5E6D3] text-[#7A4B2A]',
+                pillColor: '#B86F56',
+                icon: '🚇',
+                metaphor: '就像「聲音的傳聲筒隧道」',
+                descHtml: '<p>一條長約 2.5 公分、略呈 S 型的彎曲通道。它負責把耳廓收集到的聲波傳送到深處的鼓膜，同時會分泌耳垢（耵聹）並長出細毛，把灰塵和小蟲子擋在外面！</p>',
+                descSpeech: '一條長約 2.5 公分、略呈 S 型的彎曲通道。負責把聲波傳送到深處的鼓膜，同時會分泌耳垢把灰塵擋在外面。',
+                tip: '觀察模型左側：外圍包著一圈「柔和天藍色軟骨環」與「亮黃色顆粒狀脂肪」，中央則是「桃橘色」的彎曲隧道！',
+                explode: { x: -45, y: 8, scale: 1 }
+            },
+            eardrum: {
+                id: 'eardrum',
+                name: '鼓膜',
+                en: 'Eardrum',
+                zone: 'middle',
+                zoneLabel: '🥁 中耳 (Middle Ear)',
+                zoneColor: 'bg-[#FCE3D2] text-[#8F4222]',
+                pillColor: '#B86F56',
+                icon: '🥁',
+                metaphor: '就像「緊繃的小鼓面」',
+                descHtml: '<p>位於外耳道最深處的一片半透明薄膜，厚度只有 0.1 毫米！當聲波撞擊它時，鼓膜就會跟著高速振動，把空氣中的聲波轉換成機械振動傳進中耳。</p>',
+                descSpeech: '位於外耳道最深處的半透明薄膜，厚度只有 0.1 毫米。聲波撞擊它時會跟著高速振動，把聲音傳進中耳。',
+                tip: '在桃橘色外耳道最內端，連接中耳第一塊微小聽小骨（鎚骨）的半透明珍珠白色薄膜就是鼓膜！',
+                explode: { x: -16, y: -12, scale: 1 }
+            },
+            ossicles: {
+                id: 'ossicles',
+                name: '聽小骨：鎚骨/砧骨/蹬骨',
+                en: 'Auditory Ossicles',
+                zone: 'middle',
+                zoneLabel: '🥁 中耳 (Middle Ear)',
+                zoneColor: 'bg-[#FCE3D2] text-[#8F4222]',
+                pillColor: '#7C6C56',
+                icon: '⚙️',
+                metaphor: '就像「三節精密聲音放大槓桿」',
+                descHtml: '<p>藏在中耳鼓室腔內的三塊超迷你象牙白小骨頭，利用槓桿原理把鼓膜的振動力道放大：</p><ul class="list-disc pl-5 space-y-1 text-sm"><li><strong>鎚骨 (Malleus)</strong>：第一棒，長柄緊貼鼓膜，像小木鎚接收振動。</li><li><strong>砧骨 (Incus)</strong>：第二棒，像鐵匠的鐵砧，負責槓桿接力傳遞。</li><li><strong>蹬骨 (Stapes)</strong>：最後一棒，像騎馬踩的小馬蹬，是<strong>全人體最小、最輕的骨頭</strong>，負責把振動推進內耳！</li></ul>',
+                descSpeech: '藏在中耳鼓室腔內的三塊超迷你小骨頭，利用槓桿原理放大振動。包含緊貼鼓膜的鎚骨、中間接力的砧骨，以及全人體最小的骨頭蹬骨！',
+                tip: '在 4D 模型的中耳開口處，可以看到純白色、非常迷你的連桿小骨頭零件，組裝時要小心拿好別弄丟囉！',
+                explode: { x: 4, y: -48, scale: 1.15 }
+            },
+            semicircular: {
+                id: 'semicircular',
+                name: '半規管',
+                en: 'Semicircular Canals',
+                zone: 'inner',
+                zoneLabel: '🐌 內耳 (Internal Ear)',
+                zoneColor: 'bg-[#FEF0C7] text-[#855814]',
+                pillColor: '#4D6C87',
+                icon: '🧭',
+                metaphor: '就像「3D 立體水平儀與陀螺儀」',
+                descHtml: '<p>由三個互相垂直（上、後、水平）的半圓形小管組成，裡面裝滿「內淋巴液」。不論你點頭、搖頭或轉圈圈，它都能感應旋轉方向，幫助身體保持平衡不跌倒！</p>',
+                descSpeech: '由三個互相垂直的半圓形小管組成，裡面裝滿內淋巴液。不論點頭、搖頭或轉圈圈，都能感應旋轉方向幫助身體保持平衡！',
+                tip: '拿開模型上方的象牙白顳骨蓋子後，在蝸牛殼上方「三個互相垂直的小圓環」就是半規管！',
+                explode: { x: 52, y: -56, scale: 1 }
+            },
+            vestibule: {
+                id: 'vestibule',
+                name: '前庭',
+                en: 'Vestibule',
+                zone: 'inner',
+                zoneLabel: '🐌 內耳 (Internal Ear)',
+                zoneColor: 'bg-[#FEF0C7] text-[#855814]',
+                pillColor: '#4D6C87',
+                icon: '🚀',
+                metaphor: '就像「電梯加速感應器」',
+                descHtml: '<p>位於半規管和耳蝸中間的膨大交會室。裡面有微小的「耳石」，能感應重力與直線加減速（例如坐電梯上升、車子突然加速或煞車的感覺）。</p>',
+                descSpeech: '位於半規管和耳蝸中間的膨大交會室，裡面有微小的耳石，能感應坐電梯上升或車子加減速的感覺。',
+                tip: '觀察內耳迷路零件正中央、連接半規管和蝸牛殼中間鼓起來的部位就是前庭喔！',
+                explode: { x: 58, y: -22, scale: 1 }
+            },
+            cochlea: {
+                id: 'cochlea',
+                name: '耳蝸',
+                en: 'Cochlea',
+                zone: 'inner',
+                zoneLabel: '🐌 內耳 (Internal Ear)',
+                zoneColor: 'bg-[#FEF0C7] text-[#855814]',
+                pillColor: '#A68B5B',
+                icon: '🎹',
+                metaphor: '就像「蝸牛殼形狀的鋼琴鍵盤」',
+                descHtml: '<p>螺旋狀捲曲 2.5 圈的構造，裡面充滿液體和上萬根「感覺毛細胞」。高音在耳蝸入口共振、低音傳到深處共振，負責把聲音振動翻譯成神經電訊號！</p>',
+                descSpeech: '螺旋狀捲曲兩圈半的構造，裡面有上萬根感覺毛細胞，像鋼琴鍵盤一樣分辨高音和低音，把聲音翻譯成電訊號。',
+                tip: '在模型內耳右側那個長得一模一樣像「象牙金色小蝸牛殼」的螺旋零件就是耳蝸！',
+                explode: { x: 82, y: -12, scale: 1 }
+            },
+            auditoryNerve: {
+                id: 'auditoryNerve',
+                name: '聽神經',
+                en: 'Auditory Nerve',
+                zone: 'inner',
+                zoneLabel: '🐌 內耳 (Internal Ear)',
+                zoneColor: 'bg-[#FEF0C7] text-[#855814]',
+                pillColor: '#D4A64A',
+                icon: '⚡',
+                metaphor: '就像「通往大腦的音樂高速光纖」',
+                descHtml: '<p>匯集了來自「耳蝸（聽覺）」和「前庭半規管（平衡覺）」的神經纖維束，在千分之一秒內把電訊號傳送給大腦，讓我們聽懂音樂與說話聲！</p>',
+                descSpeech: '匯集了聽覺與平衡覺的神經纖維束，負責在千分之一秒內把電訊號傳送給大腦！',
+                tip: '連在蝸牛殼與半規管後方那一束「金黃色條紋狀小管線」就是通往大腦的聽神經！',
+                explode: { x: 105, y: -28, scale: 1 }
+            },
+            eustachian: {
+                id: 'eustachian',
+                name: '耳咽管',
+                en: 'Eustachian Tube',
+                zone: 'middle',
+                zoneLabel: '🥁 中耳 (Middle Ear)',
+                zoneColor: 'bg-[#FCE3D2] text-[#8F4222]',
+                pillColor: '#B84D45',
+                icon: '⚖️',
+                metaphor: '就像「氣壓平衡安全閥」',
+                descHtml: '<p>一條連接中耳鼓室與鼻咽部（喉嚨後方）的斜向管道。平時關閉，當我們吞口水或打哈欠時會打開通氣，讓鼓膜內外氣壓保持平衡，坐飛機就不會耳朵痛！</p>',
+                descSpeech: '連接中耳與喉嚨後方的斜向管道。吞口水或打哈欠時會打開通氣，讓鼓膜內外氣壓平衡。',
+                tip: '在模型右下方，沿著紅藍血管斜向下延伸，與一整塊「紅褐色橫紋肌」和「黃色脂肪墊」穩坐於黑色底座右側！',
+                explode: { x: 46, y: 44, scale: 1 }
+            },
+            temporalBone: {
+                id: 'temporalBone',
+                name: '顳骨',
+                en: 'Temporal Bone',
+                zone: 'outer',
+                zoneLabel: '🦴 保護骨骼堡壘',
+                zoneColor: 'bg-stone-200 text-stone-800',
+                pillColor: '#8C7A6B',
+                icon: '🏰',
+                metaphor: '就像「保護耳朵的象牙白堅硬城堡」',
+                descHtml: '<p>包覆並保護中耳與內耳的堅硬頭骨（顳骨），內部含有蜂窩狀多孔的「海綿骨」構造，下方還有一根細長的「莖突」支柱支撐模型。</p>',
+                descSpeech: '包覆並保護中耳與內耳的堅硬頭骨，內部含有蜂窩狀多孔的海綿骨構造。',
+                tip: '模型中所有「象牙白色、帶有海綿狀多孔紋理」的骨骼外殼與下方插進黑色底座的細長骨柱都是顳骨的一部分！',
+                explode: { x: 0, y: -32, scale: 1 }
+            }
+        };
+
+        const PART_ORDER = [
+            'auricle', 'earCanal', 'eardrum', 'ossicles',
+            'semicircular', 'vestibule', 'cochlea', 'auditoryNerve',
+            'eustachian', 'temporalBone'
+        ];
+
+        // 6 題親子問答題庫
+        const QUIZ_QUESTIONS = [
+            {
+                q: '1. 在 4D 耳朵模型中，長得像「小蝸牛殼」、裡面有上萬根毛細胞負責把聲音翻譯成電訊號的是哪一個構造？',
+                options: ['耳蝸 (Cochlea)', '耳廓 (Auricle)', '耳咽管 (Eustachian Tube)', '顳骨 (Temporal Bone)'],
+                answer: 0,
+                explanation: '答對了！耳蝸長得像 2.5 圈的小蝸牛殼，裡面的感覺毛細胞就像鋼琴鍵盤一樣能分辨高音與低音喔！'
+            },
+            {
+                q: '2. 中耳的「聽小骨」三兄弟（鎚骨、砧骨、蹬骨）之中，哪一塊是全人體最小、最輕的骨頭？',
+                options: ['蹬骨 (Stapes)', '大腿骨', '頭蓋骨', '手指骨'],
+                answer: 0,
+                explanation: '太厲害了！蹬骨長得像騎馬踩的小馬蹬，只有約 2.5 毫米長，是全人體最小的一塊骨頭！'
+            },
+            {
+                q: '3. 坐飛機起飛或快速降落時，耳朵常常覺得「悶悶的」，做哪個動作可以打開「耳咽管」平衡氣壓？',
+                options: ['吞口水或打哈欠', '用力揉眼睛', '把雙手舉高', '屏住呼吸不喘氣'],
+                answer: 0,
+                explanation: '完全正確！吞口水或打哈欠能拉開連接喉嚨與中耳的「耳咽管」，讓氣流流通平衡氣壓，鼓膜立刻恢復平坦！'
+            },
+            {
+                q: '4. 小朋友原地轉圈圈又「突然停下來」時，為什麼會覺得整個房間都在天旋地轉？',
+                options: ['半規管裡的「內淋巴液」因慣性還在繼續流動', '眼睫毛打結了', '耳朵裡進了小蟲子', '耳垂變重了'],
+                answer: 0,
+                explanation: '太聰明了！腳雖然停下來了，但半規管裡的液體因為慣性剎車不及，繼續推動平衡毛細胞，讓大腦誤以為還在轉！'
+            },
+            {
+                q: '5. 聲波經過外耳道最深處時，會先撞擊哪一片「半透明、厚度僅 0.1 毫米」的薄膜讓它高速振動？',
+                options: ['鼓膜 (Eardrum)', '半規管 (Semicircular Canals)', '聽神經 (Auditory Nerve)', '耳咽管 (Eustachian Tube)'],
+                answer: 0,
+                explanation: '答對囉！鼓膜就像緊繃的小鼓面，負責接收聲波並開始振動，再傳給聽小骨三兄弟放大！'
+            },
+            {
+                q: '6. 如果每天戴耳機聽超過 85～100 分貝的超大聲音樂，最容易傷害耳蝸裡的哪一種珍貴細胞？',
+                options: ['感覺毛細胞 (Hair Cells)', '頭髮毛囊細胞', '指甲細胞', '牙齒琺瑯質'],
+                answer: 0,
+                explanation: '滿分通過！耳蝸裡的「感覺毛細胞」非常脆弱，一旦被超大音量震壞就無法再生，所以一定要愛護聽力、控制音量喔！'
+            }
+        ];
+
+        // 全域狀態
+        let currentPartId = 'auricle';
+        let labelsVisible = true;
+        let currentExplodeRatio = 0;
+
+        let currentQuizIdx = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+
+        let lab1Phase = 0;
+        let lab1FrameId = null;
+        let lab2Scenario = 'ground';
+        let lab2Equalized = true;
+        let lab3State = 'calm';
+        let lab3FluidAngle = 0;
+        let lab3FluidSpeed = 0;
+        let lab3HairTilt = 0;
+        let lab3FrameId = null;
+
+        // ==================== 安全語音合成 (優先挑選 zh-TW，絕不報錯) ====================
+        function safeSpeak(text) {
+            try {
+                if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'zh-TW';
+                utter.rate = 0.95;
+                utter.pitch = 1.05;
+                const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+                const zhTwVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('zh-tw'));
+                if (zhTwVoice) utter.voice = zhTwVoice;
+                window.speechSynthesis.speak(utter);
+            } catch (e) {
+                // 靜默降級
+            }
+        }
+
+        function stopSpeech() {
+            try {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            } catch (e) {}
+        }
+
+        function speakCurrentPart() {
+            const p = EAR_PARTS[currentPartId];
+            if (!p) return;
+            safeSpeak(`${p.name}。${p.metaphor}。${p.descSpeech}。實體玩具尋找提示：${p.tip}`);
+        }
+
+        // ==================== 三大主頁籤切換 ====================
+        function switchMainTab(tab) {
+            const tabs = ['explore', 'lab', 'quiz'];
+            tabs.forEach(t => {
+                const sec = document.getElementById(`section-${t}`);
+                const btn = document.getElementById(`main-tab-${t}`);
+                if (!sec || !btn) return;
+                if (t === tab) {
+                    sec.classList.remove('hidden');
+                    btn.className = 'flex-1 sm:flex-initial min-w-[140px] flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 rounded-2xl font-black text-sm transition-all shadow-md text-white';
+                    btn.style.background = 'linear-gradient(90deg, #D9822B, #B85F19)';
+                } else {
+                    sec.classList.add('hidden');
+                    btn.className = 'flex-1 sm:flex-initial min-w-[140px] flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 rounded-2xl font-bold text-sm transition-all bg-[#FDF8F0] text-[#7A5330] border-2 border-[#E8D9C3] hover:bg-[#F5E8D3]';
+                    btn.style.background = '';
+                }
+            });
+            stopSpeech();
+        }
+
+        // ==================== 頁籤 1：4D 玩具拆解模擬 ====================
+        function renderQuickPartsGrid() {
+            const grid = document.getElementById('quick-parts-grid');
+            if (!grid) return;
+            grid.innerHTML = PART_ORDER.map(id => {
+                const p = EAR_PARTS[id];
+                return `
+                    <button type="button" id="quick-btn-${id}" onclick="selectPart('${id}')"
+                        class="flex items-center gap-2 p-2.5 rounded-2xl border-2 border-[#EFE3D0] bg-[#FDF9F2] hover:border-[#D9822B] transition text-left">
+                        <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${p.pillColor};"></span>
+                        <div class="overflow-hidden">
+                            <div class="font-black text-xs text-[#3D2B1F] truncate">${p.name}</div>
+                            <div class="font-en text-[10px] text-[#8C7A6B] truncate">${p.en}</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectPart(partId) {
+            const p = EAR_PARTS[partId];
+            if (!p) return;
+            currentPartId = partId;
+
+            const zoneBadge = document.getElementById('detail-zone-badge');
+            zoneBadge.textContent = p.zoneLabel;
+            zoneBadge.className = `inline-flex items-center gap-1.5 text-xs font-black px-3 py-1 rounded-full ${p.zoneColor}`;
+
+            document.getElementById('detail-name').textContent = p.name;
+            document.getElementById('detail-en').textContent = p.en;
+            document.getElementById('detail-icon').textContent = p.icon;
+            document.getElementById('detail-metaphor').textContent = p.metaphor;
+            document.getElementById('detail-desc').innerHTML = p.descHtml;
+            document.getElementById('detail-tip').textContent = p.tip;
+
+            // 高亮 SVG 器官與標籤
+            PART_ORDER.forEach(id => {
+                const organEl = document.getElementById(`part-${id}`);
+                const labelEl = document.getElementById(`label-${id}`);
+                const quickBtn = document.getElementById(`quick-btn-${id}`);
+
+                if (organEl) {
+                    if (id === partId) {
+                        organEl.classList.add('active-part');
+                        organEl.classList.remove('dimmed');
+                    } else {
+                        organEl.classList.remove('active-part');
+                        organEl.classList.add('dimmed');
+                    }
+                }
+                if (labelEl) {
+                    if (id === partId) {
+                        labelEl.classList.add('active-label');
+                        labelEl.classList.remove('dimmed-label');
+                    } else {
+                        labelEl.classList.remove('active-label');
+                        labelEl.classList.add('dimmed-label');
+                    }
+                }
+                if (quickBtn) {
+                    if (id === partId) {
+                        quickBtn.className = 'flex items-center gap-2 p-2.5 rounded-2xl border-2 border-[#D9822B] bg-[#FEF3C7]/70 shadow-sm transition text-left';
+                    } else {
+                        quickBtn.className = 'flex items-center gap-2 p-2.5 rounded-2xl border-2 border-[#EFE3D0] bg-[#FDF9F2] hover:border-[#D9822B] transition text-left';
+                    }
+                }
+            });
+        }
+
+        function filterZone(zone) {
+            const zoneStyles = {
+                all: { active: 'bg-[#8B4E1A] text-white shadow-sm', idle: 'bg-[#EFE3D0] text-[#6B4423] hover:bg-[#E4D1B4]' },
+                outer: { active: 'bg-[#B86F56] text-white shadow-sm', idle: 'bg-[#F5E6D3] text-[#7A4B2A] hover:bg-[#EBD4B7]' },
+                middle: { active: 'bg-[#D97736] text-white shadow-sm', idle: 'bg-[#FCE3D2] text-[#8F4222] hover:bg-[#F7CEB3]' },
+                inner: { active: 'bg-[#4D6C87] text-white shadow-sm', idle: 'bg-[#FEF0C7] text-[#855814] hover:bg-[#FDE293]' }
+            };
+
+            ['all', 'outer', 'middle', 'inner'].forEach(z => {
+                const btn = document.getElementById(`zone-btn-${z}`);
+                if (!btn) return;
+                btn.className = `zone-btn px-3 py-1.5 rounded-full text-xs font-black transition ${z === zone ? zoneStyles[z].active : zoneStyles[z].idle}`;
+            });
+
+            if (zone === 'all') {
+                PART_ORDER.forEach(id => {
+                    const organEl = document.getElementById(`part-${id}`);
+                    const labelEl = document.getElementById(`label-${id}`);
+                    if (organEl) organEl.classList.remove('dimmed', 'active-part');
+                    if (labelEl) labelEl.classList.remove('dimmed-label', 'active-label');
+                });
+                return;
+            }
+
+            let firstMatch = null;
+            PART_ORDER.forEach(id => {
+                const match = EAR_PARTS[id].zone === zone;
+                if (match && !firstMatch) firstMatch = id;
+                const organEl = document.getElementById(`part-${id}`);
+                const labelEl = document.getElementById(`label-${id}`);
+                if (organEl) {
+                    organEl.classList.remove('active-part');
+                    organEl.classList.toggle('dimmed', !match);
+                }
+                if (labelEl) {
+                    labelEl.classList.remove('active-label');
+                    labelEl.classList.toggle('dimmed-label', !match);
+                }
+            });
+
+            if (firstMatch) {
+                const p = EAR_PARTS[firstMatch];
+                currentPartId = firstMatch;
+                document.getElementById('detail-zone-badge').textContent = p.zoneLabel;
+                document.getElementById('detail-zone-badge').className = `inline-flex items-center gap-1.5 text-xs font-black px-3 py-1 rounded-full ${p.zoneColor}`;
+                document.getElementById('detail-name').textContent = p.name;
+                document.getElementById('detail-en').textContent = p.en;
+                document.getElementById('detail-icon').textContent = p.icon;
+                document.getElementById('detail-metaphor').textContent = p.metaphor;
+                document.getElementById('detail-desc').innerHTML = p.descHtml;
+                document.getElementById('detail-tip').textContent = p.tip;
+            }
+        }
+
+        function toggleLabels() {
+            labelsVisible = !labelsVisible;
+            const layer = document.getElementById('labels-layer');
+            const btnText = document.getElementById('label-btn-text');
+            if (layer && btnText) {
+                layer.style.opacity = labelsVisible ? '1' : '0';
+                layer.style.pointerEvents = labelsVisible ? 'auto' : 'none';
+                btnText.textContent = labelsVisible ? '隱藏標籤' : '顯示標籤';
+            }
+        }
+
+        function handleExplodeSlider(val) {
+            const pct = parseInt(val, 10);
+            currentExplodeRatio = pct / 100;
+
+            const badge = document.getElementById('explode-badge');
+            if (badge) {
+                badge.textContent = pct === 0 ? '組合狀態 0%' : `拆解展開 ${pct}%`;
+            }
+
+            // 拆解比例 > 15% 時自動淡出靜態引線標籤，避免錯位穿幫
+            const layer = document.getElementById('labels-layer');
+            const btnText = document.getElementById('label-btn-text');
+            if (layer && btnText) {
+                if (pct > 15) {
+                    layer.style.opacity = '0';
+                    layer.style.pointerEvents = 'none';
+                    labelsVisible = false;
+                    btnText.textContent = '顯示標籤';
+                } else if (pct === 0) {
+                    layer.style.opacity = '1';
+                    layer.style.pointerEvents = 'auto';
+                    labelsVisible = true;
+                    btnText.textContent = '隱藏標籤';
+                }
+            }
+
+            PART_ORDER.forEach(id => {
+                const el = document.getElementById(`part-${id}`);
+                const cfg = EAR_PARTS[id].explode;
+                if (el && cfg) {
+                    const tx = (cfg.x * currentExplodeRatio).toFixed(1);
+                    const ty = (cfg.y * currentExplodeRatio).toFixed(1);
+                    const sc = (1 + (cfg.scale - 1) * currentExplodeRatio).toFixed(3);
+                    el.style.transform = `translate(${tx}px, ${ty}px) scale(${sc})`;
+                }
+            });
+        }
+
+        function setExplode(val) {
+            const slider = document.getElementById('explode-slider');
+            if (slider) slider.value = val;
+            handleExplodeSlider(val);
+        }
+
+        // ==================== 頁籤 2：聽覺與平衡實驗室 ====================
+        function switchLabSubTab(sub) {
+            ['sound', 'pressure', 'balance'].forEach(s => {
+                const panel = document.getElementById(`lab-panel-${s}`);
+                const btn = document.getElementById(`lab-subtab-${s}`);
+                if (!panel || !btn) return;
+                if (s === sub) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-2xl font-black text-xs sm:text-sm transition bg-[#D9822B] text-white shadow-sm';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition bg-[#FDF8F0] text-[#7A5330] hover:bg-[#F5E8D3]';
+                }
+            });
+        }
+
+        // 實驗 1：聲音大冒險
+        function updateSoundLab() {
+            const dbSlider = document.getElementById('sound-db-slider');
+            const pitchSlider = document.getElementById('sound-pitch-slider');
+            if (!dbSlider || !pitchSlider) return;
+
+            const db = parseInt(dbSlider.value, 10);
+            const pitch = parseInt(pitchSlider.value, 10);
+            const hz = Math.round(100 * Math.pow(40, pitch / 100)); // 100Hz ~ 4000Hz
+
+            const dbLabel = document.getElementById('db-value-label');
+            const pitchLabel = document.getElementById('pitch-value-label');
+            const badge = document.getElementById('sound-status-badge');
+            const safetyTip = document.getElementById('sound-safety-tip');
+            const emoji = document.getElementById('sound-source-emoji');
+            const srcLabel = document.getElementById('sound-source-label');
+
+            let pitchName = '中音鋼琴';
+            if (pitch < 30) {
+                pitchName = '低音大鼓';
+                emoji.textContent = '🥁';
+                srcLabel.textContent = `低音 ${hz}Hz`;
+                pitchLabel.textContent = `${hz} Hz (耳蝸深處頂端共振)`;
+            } else if (pitch > 70) {
+                pitchName = '高音笛子';
+                emoji.textContent = '🪈';
+                srcLabel.textContent = `高音 ${hz}Hz`;
+                pitchLabel.textContent = `${hz} Hz (耳蝸入口處共振)`;
+            } else {
+                emoji.textContent = '🎹';
+                srcLabel.textContent = `中音 ${hz}Hz`;
+                pitchLabel.textContent = `${hz} Hz (耳蝸中段共振)`;
+            }
+
+            // 耳蝸共振位置：高音(100)靠近入口 X=28，低音(0)深入頂端 X=170
+            const cochleaX = Math.round(170 - (pitch / 100) * 142);
+            const scaleY = (0.65 + ((db - 30) / 80) * 0.85).toFixed(2);
+            const resZone = document.getElementById('cochlea-resonance-zone');
+            if (resZone) resZone.setAttribute('transform', `translate(${cochleaX}, 36) scale(1, ${scaleY})`);
+
+            const waveW = (1.6 + ((db - 30) / 80) * 4.5).toFixed(1);
+            ['wave-arc-1', 'wave-arc-2', 'wave-arc-3', 'wave-arc-4'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.setAttribute('stroke-width', waveW);
+                    el.setAttribute('stroke', db > 85 ? '#F43F5E' : '#FBBF24');
+                }
+            });
+
+            const spark = document.getElementById('lab1-nerve-spark');
+            if (spark) spark.style.setProperty('--spark-speed', `${(1.3 - (pitch / 100) * 0.8).toFixed(2)}s`);
+
+            if (db < 50) {
+                dbLabel.textContent = `${db} dB (輕柔悄悄話)`;
+                badge.textContent = `🤫 輕柔音量 (${db} dB) • ${pitchName}`;
+                badge.className = 'px-3 py-1.5 rounded-full bg-sky-100 text-sky-800 font-black text-xs';
+                safetyTip.className = 'mt-4 px-4 py-3 rounded-2xl bg-sky-50 border-2 border-sky-200 text-xs sm:text-sm font-bold text-sky-900';
+                safetyTip.textContent = `🤫 ${db} 分貝就像輕輕說悄悄話，鼓膜溫柔振動，耳蝸毛細胞也能清楚聽見喔！`;
+            } else if (db > 85) {
+                dbLabel.textContent = `${db} dB (⚠️ 危險超大音量！)`;
+                badge.textContent = `⚠️ 護耳警示 (${db} dB) • ${pitchName}`;
+                badge.className = 'px-3 py-1.5 rounded-full bg-rose-100 text-rose-800 font-black text-xs';
+                safetyTip.className = 'mt-4 px-4 py-3 rounded-2xl bg-rose-50 border-2 border-rose-300 text-xs sm:text-sm font-bold text-rose-900';
+                safetyTip.textContent = `🚨 紅色護耳警示！超過 85 分貝（${db} dB）會讓鼓膜與聽小骨劇烈撞擊，容易把耳蝸裡珍貴的「感覺毛細胞」震壞，請調低音量保護耳朵！`;
+            } else {
+                dbLabel.textContent = `${db} dB (舒適對話聲)`;
+                badge.textContent = `😊 舒適音量 (${db} dB) • ${pitchName}`;
+                badge.className = 'px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 font-black text-xs';
+                safetyTip.className = 'mt-4 px-4 py-3 rounded-2xl bg-emerald-50 border-2 border-emerald-200 text-xs sm:text-sm font-bold text-emerald-900';
+                safetyTip.textContent = `✅ ${db} 分貝是很舒服的音量！鼓膜與聽小骨穩定振動，耳蝸裡的感覺毛細胞非常健康喔！`;
+            }
+        }
+
+        function startLab1Animation() {
+            function tick() {
+                const dbEl = document.getElementById('sound-db-slider');
+                const pitchEl = document.getElementById('sound-pitch-slider');
+                const db = dbEl ? parseInt(dbEl.value, 10) : 60;
+                const pitch = pitchEl ? parseInt(pitchEl.value, 10) : 50;
+
+                lab1Phase += 0.08 + (pitch / 100) * 0.22;
+                const amp = 1.5 + ((db - 30) / 80) * 5.2;
+                const offset = Math.sin(lab1Phase) * amp;
+
+                const eardrum = document.getElementById('lab1-eardrum-group');
+                const ossicles = document.getElementById('lab1-ossicles-group');
+                if (eardrum) eardrum.setAttribute('transform', `translate(${offset.toFixed(1)}, 0)`);
+                if (ossicles) ossicles.setAttribute('transform', `translate(${(offset * 1.3).toFixed(1)}, 0)`);
+
+                lab1FrameId = requestAnimationFrame(tick);
+            }
+            if (!lab1FrameId) lab1FrameId = requestAnimationFrame(tick);
+        }
+
+        // 實驗 2：坐飛機耳鳴
+        function setAltitudeScenario(scenario) {
+            lab2Scenario = scenario;
+            lab2Equalized = (scenario === 'ground');
+            renderPressureLab(false);
+        }
+
+        function equalizeEarPressure() {
+            lab2Equalized = true;
+            renderPressureLab(true);
+        }
+
+        function renderPressureLab(justOpened) {
+            const outText = document.getElementById('lab2-outside-press-text');
+            const midText = document.getElementById('lab2-middle-press-text');
+            const curve = document.getElementById('lab2-eardrum-curve');
+            const stateText = document.getElementById('lab2-eardrum-state');
+            const arrow = document.getElementById('lab2-force-arrow');
+            const gate = document.getElementById('lab2-valve-gate');
+            const flow = document.getElementById('lab2-airflow-arrow');
+            const valveLabel = document.getElementById('lab2-valve-label');
+            const badge = document.getElementById('pressure-badge');
+            const banner = document.getElementById('lab2-status-banner');
+            const airDots = document.getElementById('lab2-air-outside');
+            if (!curve) return;
+
+            let outHpa = 1013, midHpa = 1013;
+            if (lab2Scenario === 'climb') {
+                outHpa = 700;
+                midHpa = lab2Equalized ? 700 : 1013;
+                if (airDots) airDots.setAttribute('opacity', '0.3');
+            } else if (lab2Scenario === 'descend') {
+                outHpa = 1013;
+                midHpa = lab2Equalized ? 1013 : 700;
+                if (airDots) airDots.setAttribute('opacity', '0.85');
+            } else {
+                if (airDots) airDots.setAttribute('opacity', '0.65');
+            }
+
+            outText.textContent = `外界氣壓：${outHpa} hPa`;
+            midText.textContent = `中耳氣壓：${midHpa} hPa`;
+
+            if (lab2Equalized) {
+                curve.setAttribute('d', 'M 240 48 Q 240 105 240 160');
+                curve.setAttribute('stroke', '#38BDF8');
+                stateText.textContent = '鼓膜狀態：平坦舒適';
+                stateText.setAttribute('fill', '#38BDF8');
+                arrow.textContent = '';
+
+                if (justOpened) {
+                    gate.setAttribute('opacity', '0');
+                    flow.setAttribute('opacity', '1');
+                    valveLabel.textContent = '🔓 耳咽管打開通氣！';
+                    valveLabel.setAttribute('fill', '#4ADE80');
+                    setTimeout(() => {
+                        if (gate) gate.setAttribute('opacity', '1');
+                        if (flow) flow.setAttribute('opacity', '0');
+                        if (valveLabel) {
+                            valveLabel.textContent = '🔒 平衡後關閉';
+                            valveLabel.setAttribute('fill', '#93C5FD');
+                        }
+                    }, 1800);
+                } else {
+                    gate.setAttribute('opacity', '1');
+                    flow.setAttribute('opacity', '0');
+                    valveLabel.textContent = '🔒 耳咽管關閉';
+                    valveLabel.setAttribute('fill', '#FDA4AF');
+                }
+
+                badge.textContent = '😊 內外氣壓平衡 • 鼓膜平坦';
+                badge.className = 'px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 font-black text-xs';
+                banner.textContent = '😊 內外氣壓一樣大，鼓膜平坦不緊繃，耳朵好舒暢！';
+                banner.className = 'mt-2 px-4 py-1.5 rounded-full bg-slate-800/95 text-emerald-300 text-xs sm:text-sm font-bold border border-slate-700 text-center';
+            } else if (lab2Scenario === 'climb') {
+                curve.setAttribute('d', 'M 240 48 Q 204 105 240 160');
+                curve.setAttribute('stroke', '#F59E0B');
+                stateText.textContent = '鼓膜向外凸出！(悶悶耳鳴)';
+                stateText.setAttribute('fill', '#FBBF24');
+                arrow.textContent = '⬅️';
+                gate.setAttribute('opacity', '1');
+                flow.setAttribute('opacity', '0');
+                valveLabel.textContent = '🔒 耳咽管關閉';
+                valveLabel.setAttribute('fill', '#FDA4AF');
+
+                badge.textContent = '🛫 飛機起飛 • 外界氣壓變低';
+                badge.className = 'px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 font-black text-xs';
+                banner.textContent = '😖 外界氣壓變低，中耳空氣把鼓膜「向外推凸」好悶！快點下方「吞口水 / 打哈欠」打開耳咽管！';
+                banner.className = 'mt-2 px-4 py-1.5 rounded-full bg-slate-800/95 text-amber-300 text-xs sm:text-sm font-bold border border-amber-500/50 text-center';
+            } else {
+                curve.setAttribute('d', 'M 240 48 Q 276 105 240 160');
+                curve.setAttribute('stroke', '#F43F5E');
+                stateText.textContent = '鼓膜向內凹陷！(悶痛耳鳴)';
+                stateText.setAttribute('fill', '#FB7185');
+                arrow.textContent = '➡️';
+                gate.setAttribute('opacity', '1');
+                flow.setAttribute('opacity', '0');
+                valveLabel.textContent = '🔒 耳咽管關閉';
+                valveLabel.setAttribute('fill', '#FDA4AF');
+
+                badge.textContent = '🛬 快速降落 • 外界氣壓變高';
+                badge.className = 'px-3 py-1.5 rounded-full bg-rose-100 text-rose-800 font-black text-xs';
+                banner.textContent = '😖 外界氣壓變高，把鼓膜「向內壓凹」好悶痛！快點下方「吞口水 / 打哈欠」讓空氣進入中耳！';
+                banner.className = 'mt-2 px-4 py-1.5 rounded-full bg-slate-800/95 text-rose-300 text-xs sm:text-sm font-bold border border-rose-500/50 text-center';
+            }
+        }
+
+        // 實驗 3：轉圈圈頭暈
+        function setBalanceState(state) {
+            lab3State = state;
+            const kidEmoji = document.getElementById('lab3-kid-emoji');
+            const kidState = document.getElementById('lab3-kid-state');
+            const fluidDesc = document.getElementById('lab3-fluid-desc');
+            const brainMsg = document.getElementById('lab3-brain-msg');
+            const badge = document.getElementById('balance-badge');
+            const banner = document.getElementById('lab3-status-banner');
+
+            if (state === 'spin') {
+                lab3FluidSpeed = 2.6;
+                lab3HairTilt = -28;
+                kidEmoji.textContent = '🕺';
+                kidState.textContent = '身體：正在快速轉圈！';
+                fluidDesc.textContent = '內淋巴液推動毛細胞彎曲';
+                brainMsg.textContent = '大腦收到：身體正在旋轉！';
+                brainMsg.setAttribute('fill', '#FDE047');
+                badge.textContent = '🌀 快速旋轉中 • 毛細胞彎曲';
+                badge.className = 'px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 font-black text-xs';
+                banner.textContent = '🌀 身體旋轉時，半規管裡的液體推動毛細胞彎曲，正確告訴大腦「我正在轉圈」！';
+                banner.className = 'mt-2 px-4 py-1.5 rounded-full bg-slate-800/95 text-amber-300 text-xs sm:text-sm font-bold border border-amber-500/50 text-center';
+            } else if (state === 'stop') {
+                lab3FluidSpeed = -3.4;
+                lab3HairTilt = 35;
+                kidEmoji.textContent = '😵‍💫';
+                kidState.textContent = '身體：已經停下來了！';
+                fluidDesc.textContent = '⚠️ 液體因慣性還在繼續轉！';
+                brainMsg.textContent = '大腦誤以為：還在天旋地轉！';
+                brainMsg.setAttribute('fill', '#FB7185');
+                badge.textContent = '😵‍💫 突然停下 • 慣性造成頭暈！';
+                badge.className = 'px-3 py-1.5 rounded-full bg-rose-100 text-rose-800 font-black text-xs';
+                banner.textContent = '😵‍💫 腳已經停下來了，但耳朵裡的水因慣性還在衝，把毛細胞推歪，大腦就覺得天旋地轉啦！';
+                banner.className = 'mt-2 px-4 py-1.5 rounded-full bg-slate-800/95 text-rose-300 text-xs sm:text-sm font-bold border border-rose-500/50 text-center';
+            } else {
+                lab3FluidSpeed = 0;
+                lab3HairTilt = 0;
+                kidEmoji.textContent = '🧒';
+                kidState.textContent = '身體：靜止站立';
+                fluidDesc.textContent = '內淋巴液靜止不動';
+                brainMsg.textContent = '大腦收到：身體很穩！';
+                brainMsg.setAttribute('fill', '#86EFAC');
+                badge.textContent = '🧘 靜止站立 • 毛細胞直立平靜';
+                badge.className = 'px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 font-black text-xs';
+                banner.textContent = '🧘 內淋巴液慢慢平靜下來後，毛細胞重新站直，頭暈的感覺就消失囉！';
+                banner.className = 'mt-2 px-4 py-1.5 rounded-full bg-slate-800/95 text-emerald-300 text-xs sm:text-sm font-bold border border-slate-700 text-center';
+            }
+        }
+
+        function startLab3Animation() {
+            function tick() {
+                if (Math.abs(lab3FluidSpeed) > 0.01) {
+                    lab3FluidAngle = (lab3FluidAngle + lab3FluidSpeed) % 360;
+                    const dots = document.getElementById('lab3-fluid-dots');
+                    if (dots) dots.setAttribute('transform', `rotate(${lab3FluidAngle.toFixed(1)})`);
+                    if (lab3State === 'stop') {
+                        lab3FluidSpeed *= 0.992;
+                        lab3HairTilt *= 0.992;
+                        if (Math.abs(lab3FluidSpeed) < 0.15) setBalanceState('calm');
+                    }
+                }
+                const hair = document.getElementById('lab3-hair-bundle');
+                if (hair) hair.setAttribute('transform', `translate(0, 70) rotate(${lab3HairTilt.toFixed(1)})`);
+                lab3FrameId = requestAnimationFrame(tick);
+            }
+            if (!lab3FrameId) lab3FrameId = requestAnimationFrame(tick);
+        }
+
+        // ==================== 頁籤 3：親子問答挑戰 ====================
+        function initQuiz() {
+            currentQuizIdx = 0;
+            quizScore = 0;
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            updateQuizScore();
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            quizAnswered = false;
+            const q = QUIZ_QUESTIONS[currentQuizIdx];
+            if (!q) return;
+
+            document.getElementById('quiz-progress-text').textContent = `第 ${currentQuizIdx + 1} 題，共 ${QUIZ_QUESTIONS.length} 題`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQuizIdx + 1) / QUIZ_QUESTIONS.length) * 100}%`;
+            document.getElementById('quiz-question').textContent = q.q;
+
+            const box = document.getElementById('quiz-options');
+            box.innerHTML = '';
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'quiz-opt-btn text-left p-4 rounded-2xl border-2 border-[#E8D9C3] bg-[#FDF8F0] hover:border-[#D9822B] hover:bg-[#FAF0E1] font-bold text-[#3D2B1F] transition flex items-center justify-between gap-2';
+                btn.innerHTML = `<span>${opt}</span><span class="opt-icon text-lg"></span>`;
+                btn.onclick = () => checkQuizAnswer(i);
+                box.appendChild(btn);
+            });
+
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('btn-next-quiz').classList.add('hidden');
+        }
+
+        function checkQuizAnswer(idx) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const q = QUIZ_QUESTIONS[currentQuizIdx];
+            const isCorrect = idx === q.answer;
+            const btns = document.querySelectorAll('.quiz-opt-btn');
+
+            btns.forEach((btn, i) => {
+                if (i === q.answer) {
+                    btn.className = 'quiz-opt-btn text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-black text-emerald-900 flex items-center justify-between gap-2';
+                    btn.querySelector('.opt-icon').textContent = '✅';
+                } else if (i === idx && !isCorrect) {
+                    btn.className = 'quiz-opt-btn text-left p-4 rounded-2xl border-2 border-rose-400 bg-rose-50 font-bold text-rose-800 flex items-center justify-between gap-2';
+                    btn.querySelector('.opt-icon').textContent = '❌';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.remove('hidden');
+            if (isCorrect) {
+                quizScore++;
+                updateQuizScore();
+                fb.className = 'rounded-2xl p-4 mb-6 border-2 bg-emerald-50 border-emerald-300 text-emerald-900 font-bold text-sm sm:text-base';
+                fb.innerHTML = `🎉 <strong>答對了！</strong> ${q.explanation}`;
+                safeSpeak('答對了！' + q.explanation);
+            } else {
+                fb.className = 'rounded-2xl p-4 mb-6 border-2 bg-amber-50 border-amber-300 text-amber-900 font-bold text-sm sm:text-base';
+                fb.innerHTML = `💡 <strong>差一點點！</strong> ${q.explanation}`;
+                safeSpeak(q.explanation);
+            }
+
+            const nextBtn = document.getElementById('btn-next-quiz');
+            nextBtn.classList.remove('hidden');
+            nextBtn.textContent = currentQuizIdx === QUIZ_QUESTIONS.length - 1 ? '查看獎盃成績 🏆' : '下一題 ➡️';
+        }
+
+        function nextQuizQuestion() {
+            stopSpeech();
+            if (currentQuizIdx < QUIZ_QUESTIONS.length - 1) {
+                currentQuizIdx++;
+                renderQuizQuestion();
+            } else {
+                document.getElementById('quiz-container').classList.add('hidden');
+                document.getElementById('quiz-result').classList.remove('hidden');
+                const resText = document.getElementById('quiz-result-text');
+                if (quizScore === QUIZ_QUESTIONS.length) {
+                    resText.textContent = `太厲害了！6 題全部答對（${quizScore} / 6），你們已經是滿分的「耳朵小小科學家」囉！`;
+                    safeSpeak('恭喜完成挑戰！六題全部答對，獲得耳朵小小科學家獎盃！');
+                } else {
+                    resText.textContent = `你們答對了 ${quizScore} 題（共 6 題）！表現非常棒，搭配 4D 耳朵玩具再複習一下就滿分囉！`;
+                    safeSpeak(`恭喜完成挑戰！你們答對了 ${quizScore} 題，表現非常棒！`);
+                }
+            }
+        }
+
+        function restartQuiz() {
+            stopSpeech();
+            initQuiz();
+        }
+
+        function updateQuizScore() {
+            const el = document.getElementById('quiz-score');
+            if (el) el.textContent = `${quizScore} / ${QUIZ_QUESTIONS.length}`;
+        }
+
+        function speakQuizQuestion() {
+            const q = QUIZ_QUESTIONS[currentQuizIdx];
+            if (q) safeSpeak(q.q);
+        }
+
+        // ==================== 初始化 ====================
+        window.addEventListener('DOMContentLoaded', function () {
+            renderQuickPartsGrid();
+            selectPart('auricle');
+            initQuiz();
+            updateSoundLab();
+            startLab1Animation();
+            renderPressureLab(false);
+            startLab3Animation();
+        });
+    </script>
+</body>
+</html>
