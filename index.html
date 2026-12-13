@@ -1112,7 +1112,7 @@
         </section>
 
         <!-- ================================================================== -->
-        <!-- 頁籤三：🏆 親子問答挑戰 (6 題趣味闖關) -->
+        <!-- 頁籤三：🏆 親子問答挑戰 (50 題題庫隨機出 5 題、選項隨機打亂) -->
         <!-- ================================================================== -->
         <section id="section-quiz" class="hidden max-w-3xl mx-auto">
             <div class="bg-white/95 rounded-3xl border-2 border-[#E8D9C3] shadow-xl overflow-hidden">
@@ -1120,14 +1120,14 @@
                 <div class="p-6 text-white flex flex-wrap items-center justify-between gap-4"
                      style="background: linear-gradient(90deg, #D9822B 0%, #B85F19 100%);">
                     <div>
-                        <span class="bg-white/25 text-white text-xs font-black px-3 py-1 rounded-full">耳朵小小科學家闖關遊戲</span>
+                        <span class="bg-white/25 text-white text-xs font-black px-3 py-1 rounded-full">耳朵小小科學家闖關遊戲（50 題題庫隨機抽 5 題）</span>
                         <h2 class="text-2xl font-black mt-1.5">🏆 耳朵構造與聽覺平衡大挑戰</h2>
                     </div>
                     <div class="flex items-center gap-3 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-2xl">
                         <span class="text-2xl">⭐</span>
                         <div>
                             <div class="text-xs font-bold text-amber-100">目前得分</div>
-                            <div id="quiz-score" class="text-xl font-black">0 / 6</div>
+                            <div id="quiz-score" class="text-xl font-black">0 / 5</div>
                         </div>
                     </div>
                 </div>
@@ -1135,13 +1135,13 @@
                 <!-- 題目進行區 -->
                 <div id="quiz-container" class="p-6 sm:p-8">
                     <div class="flex items-center justify-between text-xs font-bold text-[#8C7A6B] mb-2">
-                        <span id="quiz-progress-text">第 1 題，共 6 題</span>
+                        <span id="quiz-progress-text">第 1 題，共 5 題</span>
                         <button type="button" onclick="speakQuizQuestion()" class="text-[#B8651B] hover:underline flex items-center gap-1 font-black">
                             <span>🔊</span> 唸出題目
                         </button>
                     </div>
                     <div class="w-full h-2.5 bg-[#F4E6D0] rounded-full overflow-hidden mb-6">
-                        <div id="quiz-progress-bar" class="h-full bg-[#D9822B] transition-all duration-300" style="width: 16.6%;"></div>
+                        <div id="quiz-progress-bar" class="h-full bg-[#D9822B] transition-all duration-300" style="width: 20%;"></div>
                     </div>
 
                     <h3 id="quiz-question" class="text-xl sm:text-2xl font-black text-[#3D2B1F] mb-6 leading-snug">
@@ -1175,6 +1175,12 @@
                             🔍 回到 4D 耳朵模型
                         </button>
                     </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
     <footer class="relative z-10 mt-auto py-4 px-4 text-center text-xs text-[#8C7A6B] border-t border-[#E8D9C3]/70 bg-white/40 space-y-2">
         <div class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/85 border border-[#E8D9C3] text-[#7A5330] font-bold shadow-sm">
             <span>📱</span>
@@ -1347,51 +1353,319 @@
             'eustachian', 'temporalBone'
         ];
 
-        // 6 題親子問答題庫
+        // 50 題親子問答題庫（每次隨機抽取 5 題，且選項隨機打亂）
         const QUIZ_QUESTIONS = [
             {
-                q: '1. 在 4D 耳朵模型中，長得像「小蝸牛殼」、裡面有上萬根毛細胞負責把聲音翻譯成電訊號的是哪一個構造？',
+                q: '在 4D 耳朵模型中，長得像「小蝸牛殼」、裡面有上萬根毛細胞負責把聲音翻譯成電訊號的是哪一個構造？',
                 options: ['耳蝸 (Cochlea)', '耳廓 (Auricle)', '耳咽管 (Eustachian Tube)', '顳骨 (Temporal Bone)'],
                 answer: 0,
-                explanation: '答對了！耳蝸長得像 2.5 圈的小蝸牛殼，裡面的感覺毛細胞就像鋼琴鍵盤一樣能分辨高音與低音喔！'
+                explanation: '耳蝸長得像 2.5 圈的小蝸牛殼，裡面的感覺毛細胞就像鋼琴鍵盤一樣能分辨高音與低音喔！'
             },
             {
-                q: '2. 中耳的「聽小骨」三兄弟（鎚骨、砧骨、蹬骨）之中，哪一塊是全人體最小、最輕的骨頭？',
+                q: '中耳的「聽小骨」三兄弟（鎚骨、砧骨、蹬骨）之中，哪一塊是全人體最小、最輕的骨頭？',
                 options: ['蹬骨 (Stapes)', '大腿骨', '頭蓋骨', '手指骨'],
                 answer: 0,
-                explanation: '太厲害了！蹬骨長得像騎馬踩的小馬蹬，只有約 2.5 毫米長，是全人體最小的一塊骨頭！'
+                explanation: '蹬骨長得像騎馬踩的小馬蹬，只有約 2.5 毫米長，是全人體最小的一塊骨頭！'
             },
             {
-                q: '3. 坐飛機起飛或快速降落時，耳朵常常覺得「悶悶的」，做哪個動作可以打開「耳咽管」平衡氣壓？',
+                q: '坐飛機起飛或快速降落時，耳朵常常覺得「悶悶的」，做哪個動作可以打開「耳咽管」平衡氣壓？',
                 options: ['吞口水或打哈欠', '用力揉眼睛', '把雙手舉高', '屏住呼吸不喘氣'],
                 answer: 0,
-                explanation: '完全正確！吞口水或打哈欠能拉開連接喉嚨與中耳的「耳咽管」，讓氣流流通平衡氣壓，鼓膜立刻恢復平坦！'
+                explanation: '吞口水或打哈欠能拉開連接喉嚨與中耳的「耳咽管」，讓氣流流通平衡氣壓，鼓膜立刻恢復平坦！'
             },
             {
-                q: '4. 小朋友原地轉圈圈又「突然停下來」時，為什麼會覺得整個房間都在天旋地轉？',
+                q: '小朋友原地轉圈圈又「突然停下來」時，為什麼會覺得整個房間都在天旋地轉？',
                 options: ['半規管裡的「內淋巴液」因慣性還在繼續流動', '眼睫毛打結了', '耳朵裡進了小蟲子', '耳垂變重了'],
                 answer: 0,
-                explanation: '太聰明了！腳雖然停下來了，但半規管裡的液體因為慣性剎車不及，繼續推動平衡毛細胞，讓大腦誤以為還在轉！'
+                explanation: '腳雖然停下來了，但半規管裡的液體因為慣性剎車不及，繼續推動平衡毛細胞，讓大腦誤以為還在轉！'
             },
             {
-                q: '5. 聲波經過外耳道最深處時，會先撞擊哪一片「半透明、厚度僅 0.1 毫米」的薄膜讓它高速振動？',
+                q: '聲波經過外耳道最深處時，會先撞擊哪一片「半透明、厚度僅 0.1 毫米」的薄膜讓它高速振動？',
                 options: ['鼓膜 (Eardrum)', '半規管 (Semicircular Canals)', '聽神經 (Auditory Nerve)', '耳咽管 (Eustachian Tube)'],
                 answer: 0,
-                explanation: '答對囉！鼓膜就像緊繃的小鼓面，負責接收聲波並開始振動，再傳給聽小骨三兄弟放大！'
+                explanation: '鼓膜就像緊繃的小鼓面，負責接收聲波並開始振動，再傳給聽小骨三兄弟放大！'
             },
             {
-                q: '6. 如果每天戴耳機聽超過 85～100 分貝的超大聲音樂，最容易傷害耳蝸裡的哪一種珍貴細胞？',
+                q: '如果每天戴耳機聽超過 85～100 分貝的超大聲音樂，最容易傷害耳蝸裡的哪一種珍貴細胞？',
                 options: ['感覺毛細胞 (Hair Cells)', '頭髮毛囊細胞', '指甲細胞', '牙齒琺瑯質'],
                 answer: 0,
-                explanation: '滿分通過！耳蝸裡的「感覺毛細胞」非常脆弱，一旦被超大音量震壞就無法再生，所以一定要愛護聽力、控制音量喔！'
+                explanation: '耳蝸裡的「感覺毛細胞」非常脆弱，一旦被超大音量震壞就無法再生，所以一定要愛護聽力、控制音量喔！'
+            },
+            {
+                q: '長在頭兩側、像「衛星接收天線」一樣負責收集四面八方聲波的構造是什麼？',
+                options: ['耳廓 (Auricle)', '鼓膜 (Eardrum)', '前庭 (Vestibule)', '聽神經 (Auditory Nerve)'],
+                answer: 0,
+                explanation: '耳廓凹凸的軟骨皺摺能捕捉聲波，集中導入外耳道，還能幫助分辨聲音的方向！'
+            },
+            {
+                q: '外耳道大約有多長，形狀長得像什麼英文字母？',
+                options: ['約 2.5 公分、略呈 S 型', '約 25 公分、完全筆直', '約 10 公分、像正方形', '約 0.2 公分、像三角形'],
+                answer: 0,
+                explanation: '外耳道長約 2.5 公分、略呈 S 型彎曲，能保護深處的鼓膜不容易被異物直接撞到！'
+            },
+            {
+                q: '外耳道分泌的「耳垢（耵聹）」其實有什麼重要功用？',
+                options: ['阻擋灰塵和小蟲、保護耳道', '讓耳朵變重比較穩', '幫忙發出聲音', '讓耳廓變大'],
+                answer: 0,
+                explanation: '耳垢不是純粹的髒東西喔！它具有微酸性與黏性，可以黏住灰塵、阻擋小蟲與細菌進入深處！'
+            },
+            {
+                q: '下列哪一個構造不屬於「外耳」？',
+                options: ['鼓膜與聽小骨', '耳廓', '外耳道', '耳垂'],
+                answer: 0,
+                explanation: '外耳包含耳廓和外耳道；鼓膜則是外耳與中耳的交界，聽小骨位於中耳！'
+            },
+            {
+                q: '聽小骨三兄弟由外到內的正確接力順序是哪一個？',
+                options: ['鎚骨 ➔ 砧骨 ➔ 蹬骨', '蹬骨 ➔ 砧骨 ➔ 鎚骨', '砧骨 ➔ 鎚骨 ➔ 蹬骨', '鎚骨 ➔ 蹬骨 ➔ 砧骨'],
+                answer: 0,
+                explanation: '第一棒是緊貼鼓膜的鎚骨，第二棒是中間的砧骨，最後一棒是連接內耳的蹬骨！'
+            },
+            {
+                q: '聽小骨三兄弟利用什麼物理原理，把鼓膜的微小振動力道放大？',
+                options: ['槓桿原理', '磁鐵吸力', '熱脹冷縮', '浮力原理'],
+                answer: 0,
+                explanation: '三塊聽小骨像精密的槓桿連桿，能把振動力道放大，順利推動內耳耳蝸裡的液體！'
+            },
+            {
+                q: '緊貼在鼓膜內側、像一把小木鎚負責接住鼓膜第一棒振動的小骨頭叫什麼？',
+                options: ['鎚骨 (Malleus)', '砧骨 (Incus)', '蹬骨 (Stapes)', '顳骨 (Temporal Bone)'],
+                answer: 0,
+                explanation: '鎚骨的長柄緊貼在鼓膜上，當鼓膜振動時，鎚骨就會第一個跟著晃動！'
+            },
+            {
+                q: '位於鎚骨和蹬骨中間、長得像鐵匠打鐵用的鐵砧的小骨頭叫什麼？',
+                options: ['砧骨 (Incus)', '鎚骨 (Malleus)', '蹬骨 (Stapes)', '肋骨'],
+                answer: 0,
+                explanation: '砧骨位在三塊聽小骨的正中間，負責把鎚骨的振動精準傳遞給蹬骨！'
+            },
+            {
+                q: '耳朵的「內耳」主要負責哪兩大超級任務？',
+                options: ['聽覺與平衡覺', '嗅覺與味覺', '視覺與觸覺', '消化與呼吸'],
+                answer: 0,
+                explanation: '內耳的「耳蝸」負責聽覺，「半規管與前庭」負責平衡覺，是超厲害的雙功能器官！'
+            },
+            {
+                q: '內耳的「半規管」總共有幾個互相垂直的半圓形小管？',
+                options: ['3 個', '1 個', '6 個', '10 個'],
+                answer: 0,
+                explanation: '半規管有上、後、水平 3 個互相垂直的管子，剛好對應前後、左右、旋轉的 3D 立體空間！'
+            },
+            {
+                q: '當你坐電梯快速上升、或車子突然加速與煞車時，是耳朵裡哪一個構造最先感應到？',
+                options: ['前庭 (Vestibule)', '耳廓 (Auricle)', '耳咽管 (Eustachian Tube)', '耳垂'],
+                answer: 0,
+                explanation: '前庭裡面有微小的「耳石」，專門感應重力與直線加減速，就像人體的電梯加速感應器！'
+            },
+            {
+                q: '前庭裡面幫助我們感應重力與直線加速的微小結晶體叫做什麼？',
+                options: ['耳石', '鑽石', '鵝卵石', '磁鐵石'],
+                answer: 0,
+                explanation: '前庭裡的「耳石」是微小的碳酸鈣結晶，當身體加速或傾斜時，耳石移動就會提醒大腦！'
+            },
+            {
+                q: '耳蝸的螺旋形狀大約捲曲了幾圈？',
+                options: ['約 2.5 圈', '約 10 圈', '約 0.5 圈', '約 20 圈'],
+                answer: 0,
+                explanation: '人類的耳蝸像精緻的小蝸牛殼，大約捲曲了 2.5 圈，裡面排滿了聽覺毛細胞！'
+            },
+            {
+                q: '當我們聽到尖銳的「高音」（例如高音笛子 4000Hz）時，會在耳蝸的哪個位置產生最強共振？',
+                options: ['耳蝸入口處', '耳蝸最深處頂端', '耳廓外面', '耳咽管裡面'],
+                answer: 0,
+                explanation: '高音頻率快，在耳蝸入口處就會讓毛細胞共振；低音則會一路傳到耳蝸最深處才共振！'
+            },
+            {
+                q: '當我們聽到低沉的「低音」（例如大鼓聲 100Hz）時，會在耳蝸的哪個位置產生共振？',
+                options: ['耳蝸最深處（頂端）', '耳蝸入口處', '外耳道入口', '耳垂'],
+                answer: 0,
+                explanation: '低音聲波波長較長，會一路傳遞到耳蝸最深處的頂端，才讓那裡的毛細胞共振！'
+            },
+            {
+                q: '把耳蝸翻譯好的「神經電訊號」在千分之一秒內高速傳送給大腦的是哪一個構造？',
+                options: ['聽神經 (Auditory Nerve)', '耳咽管 (Eustachian Tube)', '外耳道 (Ear Canal)', '顳骨 (Temporal Bone)'],
+                answer: 0,
+                explanation: '聽神經就像高速光纖電纜，把聽覺與平衡覺的電訊號瞬間送到大腦解讀！'
+            },
+            {
+                q: '耳咽管（歐氏管）的兩端分別連接著哪兩個地方？',
+                options: ['中耳鼓室與鼻咽部（喉嚨後方）', '外耳道與眼睛', '耳蝸與大腦', '耳廓與鼻子外面'],
+                answer: 0,
+                explanation: '耳咽管連接中耳和喉嚨後方，所以吞口水、咀嚼或打哈欠時，就能把空氣送進中耳平衡氣壓！'
+            },
+            {
+                q: '飛機「起飛爬升」時，外界大氣壓力變低，如果耳咽管沒打開，鼓膜會怎麼變形？',
+                options: ['被中耳空氣「向外推凸」', '被外界空氣「向內壓凹」', '完全變成正方形', '變成完全透明消失'],
+                answer: 0,
+                explanation: '高空外界氣壓變低，中耳裡原本的氣壓相對較高，就會把鼓膜向外推凸，造成悶悶的感覺！'
+            },
+            {
+                q: '飛機「快速降落」時，外界大氣壓力變高，如果耳咽管沒打開，鼓膜會怎麼變形？',
+                options: ['被外界空氣「向內壓凹」', '被中耳空氣「向外推凸」', '向上飛起來', '完全不會變形'],
+                answer: 0,
+                explanation: '降落時外界氣壓迅速變高，把鼓膜向內壓凹，這時候趕快吞口水或喝水就能打開耳咽管舒緩！'
+            },
+            {
+                q: '平時沒有吞口水或打哈欠的時候，耳咽管的狀態通常是怎樣的？',
+                options: ['關閉的', '一直完全打開', '每分鐘打開一百次', '裝滿水'],
+                answer: 0,
+                explanation: '耳咽管平時是關閉的，可以防止喉嚨的細菌或講話的巨大回音直接衝進中耳喔！'
+            },
+            {
+                q: '包覆並像「堅硬城堡」一樣保護中耳與內耳的頭骨叫做什麼？',
+                options: ['顳骨 (Temporal Bone)', '鎖骨', '膝蓋骨', '下巴骨'],
+                answer: 0,
+                explanation: '顳骨是人體非常堅硬的頭骨之一，像城堡一樣把脆弱的中耳與內耳保護在裡面！'
+            },
+            {
+                q: '在 4D 耳朵模型的顳骨剖面上，可以看到像蜂窩一樣有許多小孔洞的骨質構造，這叫做什麼？',
+                options: ['海綿骨（多孔骨質）', '橡皮骨', '棉花骨', '塑膠骨'],
+                answer: 0,
+                explanation: '海綿骨有著像蜂窩般的多孔結構，既能減輕頭骨重量，又能保有良好的避震與支撐強度！'
+            },
+            {
+                q: '聲音傳進耳朵直到大腦聽見的正確路徑是哪一個？',
+                options: ['耳廓 ➔ 外耳道 ➔ 鼓膜 ➔ 聽小骨 ➔ 耳蝸 ➔ 聽神經 ➔ 大腦', '耳廓 ➔ 耳蝸 ➔ 鼓膜 ➔ 外耳道 ➔ 大腦', '耳咽管 ➔ 半規管 ➔ 鼓膜 ➔ 耳廓 ➔ 大腦', '聽神經 ➔ 耳蝸 ➔ 聽小骨 ➔ 鼓膜 ➔ 耳廓'],
+                answer: 0,
+                explanation: '聲音先由外耳收集，撞擊鼓膜，經中耳聽小骨放大，再由內耳耳蝸轉成電訊號，最後由聽神經送往大腦！'
+            },
+            {
+                q: '我們平常輕聲聊天說話的音量，大約是多少分貝（dB）？',
+                options: ['約 50～60 分貝', '約 5 分貝', '約 120 分貝', '約 200 分貝'],
+                answer: 0,
+                explanation: '正常對話大約在 50～60 分貝之間，是耳朵最舒服、最安全的音量範圍！'
+            },
+            {
+                q: '環境音量超過多少分貝時，長時間聆聽就容易開始傷害聽力、需要特別保護耳朵？',
+                options: ['85 分貝以上', '20 分貝以上', '40 分貝以上', '55 分貝以上'],
+                answer: 0,
+                explanation: '85 分貝是聽力保護的警戒線！超過 85 分貝時，聽的時間越長，耳蝸毛細胞越容易受損！'
+            },
+            {
+                q: '關於「掏耳朵」的正確護耳觀念，下列哪一項是對的？',
+                options: ['不要用棉花棒深入耳道亂挖，以免把耳垢推更深或戳傷鼓膜', '每天都要用尖尖的東西挖到最裡面', '棉花棒插越深越乾淨', '可以邊走路邊掏耳朵'],
+                answer: 0,
+                explanation: '外耳道有自動往外排出耳垢的功能，用棉花棒亂挖反而容易把耳垢推成硬塊，甚至不小心戳破鼓膜！'
+            },
+            {
+                q: '為什麼我們會有「兩隻耳朵」，而不是只在頭中間長一隻耳朵？',
+                options: ['兩隻耳朵能靠時間差與音量差，幫我們分辨聲音從哪個方向來', '只是為了戴眼鏡比較方便', '一隻聽高音、一隻聽低音', '一隻白天用、一隻晚上用'],
+                answer: 0,
+                explanation: '聲音傳到左右耳會有極微小的時間差和音量差，大腦就是靠這個秘密算出聲音的立體方向！'
+            },
+            {
+                q: '游泳或洗澡時不小心讓水跑進外耳道，怎麼做最安全？',
+                options: ['把進水的耳朵朝下輕輕傾斜單腳跳，或用乾淨毛巾在耳口輕輕吸乾', '拿尖銳的髮夾伸進去挖', '用力拍打另一邊的臉頰', '倒更多水進去沖'],
+                answer: 0,
+                explanation: '歪頭讓水流出來，再用紙巾或毛巾輕輕擦拭外耳口是最安全的方法，千萬別用硬物伸進耳道！'
+            },
+            {
+                q: '感冒鼻塞的時候，為什麼有時候會覺得耳朵悶悶痛痛的？',
+                options: ['因為鼻咽部發炎腫脹，影響了相連的「耳咽管」通氣', '因為流鼻涕流到耳廓外面', '因為感冒會讓耳垂變長', '因為聽小骨感冒了'],
+                answer: 0,
+                explanation: '鼻子後面和耳朵透過耳咽管相連，所以重感冒鼻塞時，耳咽管容易塞住，甚至可能引發中耳炎！'
+            },
+            {
+                q: '戴耳機聽音樂時，護耳專家常推薦的「60-60 原則」是指什麼？',
+                options: ['音量不超過最大音量的 60%，每次聽不超過 60 分鐘', '音量開到 60 分貝，每天聽 60 小時', '一次戴 60 副耳機', '距離喇叭 60 公分聽 60 秒'],
+                answer: 0,
+                explanation: '音量低於 60%、每次不超過 60 分鐘就讓耳朵休息，就能保護珍貴的聽力喔！'
+            },
+            {
+                q: '當我們晚上閉上眼睛睡覺時，耳朵的聽覺系統會完全關機嗎？',
+                options: ['不會，耳朵還是會持續接收聲音，所以鬧鐘才能叫醒我們', '會完全關機，什麼都聽不到', '只有左耳會關機', '耳蝸會自動收起來'],
+                answer: 0,
+                explanation: '耳朵是 24 小時全年無休的守衛！睡覺時大腦會過濾掉小聲音，但遇到鬧鐘或危險巨響仍會立刻醒來！'
+            },
+            {
+                q: '聽小骨中的「蹬骨」最後是把振動傳遞到內耳的哪一個小窗口？',
+                options: ['卵圓窗', '百葉窗', '天窗', '氣窗'],
+                answer: 0,
+                explanation: '蹬骨的底板緊貼著「卵圓窗」，像活塞一樣把機械振動推進充滿液體的內耳！'
+            },
+            {
+                q: '半規管裡面裝滿了哪一種液體，用來感應頭部的旋轉動作？',
+                options: ['內淋巴液', '汽水', '眼淚', '口水'],
+                answer: 0,
+                explanation: '半規管裡裝滿了「內淋巴液」，頭部轉動時液體流動推動毛細胞，大腦就知道我們在轉動！'
+            },
+            {
+                q: '當你點頭說「好」、或搖頭說「不要」時，主要是哪一個構造在感應這些旋轉動作？',
+                options: ['半規管 (Semicircular Canals)', '耳垂', '耳咽管 (Eustachian Tube)', '外耳道 (Ear Canal)'],
+                answer: 0,
+                explanation: '三個互相垂直的半規管專門負責偵測點頭、搖頭、歪頭等各種角度的旋轉動作！'
+            },
+            {
+                q: '在「聲音大冒險」實驗中，鼓膜是把空氣的聲波轉換成什麼形式的能量？',
+                options: ['機械振動', '光能', '熱能', '磁力'],
+                answer: 0,
+                explanation: '聲波撞擊鼓膜變成「機械振動」，接著聽小骨放大振動，最後耳蝸再把振動變成「神經電訊號」！'
+            },
+            {
+                q: '我們去聽跨年煙火或大型演唱會時，如果覺得聲音震耳欲聾，怎麼做對耳朵最好？',
+                options: ['戴上防噪音耳塞，並遠離大喇叭', '把耳朵貼近喇叭聽得更清楚', '大聲尖叫蓋過音樂', '閉上眼睛就沒事了'],
+                answer: 0,
+                explanation: '煙火和演唱會喇叭常超過 100 分貝，遠離音源並戴上耳塞可以有效保護耳蝸毛細胞！'
+            },
+            {
+                q: '下列哪一種動物雖然不像人類有大大的外耳廓，但其實有內耳能透過地面振動感應聲音？',
+                options: ['蛇', '兔子', '大象', '貓咪'],
+                answer: 0,
+                explanation: '蛇沒有外耳廓也沒有鼓膜，但牠們有內耳，能透過下顎骨感受地面傳來的細微振動喔！'
+            },
+            {
+                q: '為什麼小朋友在車上看書或滑手機，比較容易「暈車」？',
+                options: ['眼睛覺得書沒動，但內耳平衡器官感覺車在晃，大腦收到矛盾訊號', '因為耳朵太重了', '因為書本的字太小讓耳膜破掉', '因為車子裡沒有空氣'],
+                answer: 0,
+                explanation: '暈車是因為視覺和內耳（前庭與半規管）傳給大腦的訊號打架了！看遠方窗外能幫助改善喔！'
+            },
+            {
+                q: '在 4D 耳朵模型中，外耳道外圍包著一圈柔和的「天藍色」構造，代表什麼組織？',
+                options: ['軟骨', '鋼鐵', '血管', '神經'],
+                answer: 0,
+                explanation: '外耳道外側三分之一由彈性軟骨支撐，內側三分之二則包在堅硬的顳骨裡面！'
+            },
+            {
+                q: '如果鼓膜不小心因為巨大聲響或異物而破了一個小洞，最直接的影響是什麼？',
+                options: ['聽力會變小聲或模糊，且中耳容易感染', '頭髮會變捲', '眼睛會看不見', '鼻子會聞不到味道'],
+                answer: 0,
+                explanation: '鼓膜破洞會讓聲波振動變弱導致聽力下降，而且中耳失去保護容易進水發炎，要趕快看耳鼻喉科醫師！'
+            },
+            {
+                q: '我們能聽見自己說話的聲音，除了透過空氣傳進外耳，還透過什麼方式傳到內耳？',
+                options: ['頭骨的振動（骨傳導）', '頭髮傳導', '衣服傳導', '手指傳導'],
+                answer: 0,
+                explanation: '自己說話時聲音會透過頭骨直接震動內耳（骨傳導），所以聽錄音機裡自己的聲音才會覺得不太一樣！'
+            },
+            {
+                q: '下列哪一個動作「不能」幫助打開耳咽管、緩解坐飛機時的耳鳴？',
+                options: ['戴上太陽眼鏡', '吞口水或喝溫水', '嚼口香糖或吃糖果', '打一個大哈欠'],
+                answer: 0,
+                explanation: '吞口水、喝水、咀嚼和打哈欠都會牽動耳咽管周圍的肌肉把它拉開，戴太陽眼鏡則沒有幫助喔！'
+            },
+            {
+                q: '中耳裡包著聽小骨三兄弟的空氣小房間，在解剖學上叫做什麼？',
+                options: ['鼓室（中耳腔）', '客廳', '溫室', '畫室'],
+                answer: 0,
+                explanation: '中耳裡面這個充滿空氣的小房間叫做「鼓室」，聽小骨就在裡面工作，下面連著耳咽管！'
+            },
+            {
+                q: '哪一項構造在 4D 耳朵模型中是「金黃色條紋狀」的小管線，負責把耳蝸與半規管的訊息送往大腦？',
+                options: ['聽神經（前庭耳蝸神經）', '外耳道', '耳咽管', '莖突'],
+                answer: 0,
+                explanation: '這束金黃色的神經全名是「前庭耳蝸神經（聽神經）」，同時傳送聽覺與平衡覺的電訊號到大腦！'
             }
         ];
+
+        const QUIZ_COUNT = 5;
 
         // 全域狀態
         let currentPartId = 'auricle';
         let labelsVisible = true;
         let currentExplodeRatio = 0;
 
+        let currentQuizSet = [];
+        let currentShuffledOptions = [];
         let currentQuizIdx = 0;
         let quizScore = 0;
         let quizAnswered = false;
@@ -1918,8 +2192,18 @@
             if (!lab3FrameId) lab3FrameId = requestAnimationFrame(tick);
         }
 
-        // ==================== 頁籤 3：親子問答挑戰 ====================
+        // ==================== 頁籤 3：親子問答挑戰 (隨機抽題 + 隨機選項) ====================
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
         function initQuiz() {
+            currentQuizSet = shuffleArray(QUIZ_QUESTIONS).slice(0, QUIZ_COUNT);
             currentQuizIdx = 0;
             quizScore = 0;
             document.getElementById('quiz-result').classList.add('hidden');
@@ -1930,20 +2214,24 @@
 
         function renderQuizQuestion() {
             quizAnswered = false;
-            const q = QUIZ_QUESTIONS[currentQuizIdx];
+            const q = currentQuizSet[currentQuizIdx];
             if (!q) return;
 
-            document.getElementById('quiz-progress-text').textContent = `第 ${currentQuizIdx + 1} 題，共 ${QUIZ_QUESTIONS.length} 題`;
-            document.getElementById('quiz-progress-bar').style.width = `${((currentQuizIdx + 1) / QUIZ_QUESTIONS.length) * 100}%`;
-            document.getElementById('quiz-question').textContent = q.q;
+            document.getElementById('quiz-progress-text').textContent = `第 ${currentQuizIdx + 1} 題，共 ${currentQuizSet.length} 題`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQuizIdx + 1) / currentQuizSet.length) * 100}%`;
+            document.getElementById('quiz-question').textContent = `${currentQuizIdx + 1}. ${q.q}`;
+
+            currentShuffledOptions = shuffleArray(
+                q.options.map((text, idx) => ({ text, isCorrect: idx === q.answer }))
+            );
 
             const box = document.getElementById('quiz-options');
             box.innerHTML = '';
-            q.options.forEach((opt, i) => {
+            currentShuffledOptions.forEach((opt, i) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'quiz-opt-btn text-left p-4 rounded-2xl border-2 border-[#E8D9C3] bg-[#FDF8F0] hover:border-[#D9822B] hover:bg-[#FAF0E1] font-bold text-[#3D2B1F] transition flex items-center justify-between gap-2';
-                btn.innerHTML = `<span>${opt}</span><span class="opt-icon text-lg"></span>`;
+                btn.innerHTML = `<span>${opt.text}</span><span class="opt-icon text-lg"></span>`;
                 btn.onclick = () => checkQuizAnswer(i);
                 box.appendChild(btn);
             });
@@ -1956,12 +2244,12 @@
             if (quizAnswered) return;
             quizAnswered = true;
 
-            const q = QUIZ_QUESTIONS[currentQuizIdx];
-            const isCorrect = idx === q.answer;
+            const q = currentQuizSet[currentQuizIdx];
+            const isCorrect = currentShuffledOptions[idx] && currentShuffledOptions[idx].isCorrect;
             const btns = document.querySelectorAll('.quiz-opt-btn');
 
             btns.forEach((btn, i) => {
-                if (i === q.answer) {
+                if (currentShuffledOptions[i] && currentShuffledOptions[i].isCorrect) {
                     btn.className = 'quiz-opt-btn text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-black text-emerald-900 flex items-center justify-between gap-2';
                     btn.querySelector('.opt-icon').textContent = '✅';
                 } else if (i === idx && !isCorrect) {
@@ -1988,23 +2276,23 @@
 
             const nextBtn = document.getElementById('btn-next-quiz');
             nextBtn.classList.remove('hidden');
-            nextBtn.textContent = currentQuizIdx === QUIZ_QUESTIONS.length - 1 ? '查看獎盃成績 🏆' : '下一題 ➡️';
+            nextBtn.textContent = currentQuizIdx === currentQuizSet.length - 1 ? '查看獎盃成績 🏆' : '下一題 ➡️';
         }
 
         function nextQuizQuestion() {
             stopSpeech();
-            if (currentQuizIdx < QUIZ_QUESTIONS.length - 1) {
+            if (currentQuizIdx < currentQuizSet.length - 1) {
                 currentQuizIdx++;
                 renderQuizQuestion();
             } else {
                 document.getElementById('quiz-container').classList.add('hidden');
                 document.getElementById('quiz-result').classList.remove('hidden');
                 const resText = document.getElementById('quiz-result-text');
-                if (quizScore === QUIZ_QUESTIONS.length) {
-                    resText.textContent = `太厲害了！6 題全部答對（${quizScore} / 6），你們已經是滿分的「耳朵小小科學家」囉！`;
-                    safeSpeak('恭喜完成挑戰！六題全部答對，獲得耳朵小小科學家獎盃！');
+                if (quizScore === currentQuizSet.length) {
+                    resText.textContent = `太厲害了！${currentQuizSet.length} 題全部答對（${quizScore} / ${currentQuizSet.length}），你們已經是滿分的「耳朵小小科學家」囉！`;
+                    safeSpeak(`恭喜完成挑戰！${currentQuizSet.length} 題全部答對，獲得耳朵小小科學家獎盃！`);
                 } else {
-                    resText.textContent = `你們答對了 ${quizScore} 題（共 6 題）！表現非常棒，搭配 4D 耳朵玩具再複習一下就滿分囉！`;
+                    resText.textContent = `你們答對了 ${quizScore} 題（共 ${currentQuizSet.length} 題）！表現非常棒，搭配 4D 耳朵玩具再複習一下就滿分囉！`;
                     safeSpeak(`恭喜完成挑戰！你們答對了 ${quizScore} 題，表現非常棒！`);
                 }
             }
@@ -2017,12 +2305,13 @@
 
         function updateQuizScore() {
             const el = document.getElementById('quiz-score');
-            if (el) el.textContent = `${quizScore} / ${QUIZ_QUESTIONS.length}`;
+            const total = currentQuizSet.length || QUIZ_COUNT;
+            if (el) el.textContent = `${quizScore} / ${total}`;
         }
 
         function speakQuizQuestion() {
-            const q = QUIZ_QUESTIONS[currentQuizIdx];
-            if (q) safeSpeak(q.q);
+            const q = currentQuizSet[currentQuizIdx];
+            if (q) safeSpeak(`第 ${currentQuizIdx + 1} 題，${q.q}`);
         }
 
         // ==================== 初始化 ====================
